@@ -112,6 +112,9 @@ for node in ("a", "b"):
     guard(config.path(f"models/{node}/round_0.json"))
     guard(config.path(f"models/{node}/distill_summary.json"))
     guard(config.path(f"models/{node}/thresholds.json"))
+    # distill.clear_published() 會刪掉 models/{node}/logits_round_*.npy（附帶的正式軟標籤），一併備份
+    for f in sorted(config.path(f"models/{node}").glob("logits_round_*.npy")):
+        guard(f)
 guard(config.path("models/evaluation.json"))
 fd_log_p = guard(config.path("logs/fd_rounds.jsonl"))
 fd_log_p.unlink(missing_ok=True)          # 已備份；從空檔開始才數得準行數

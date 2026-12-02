@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 展示用（待處理 #13，2026-11-27）：由 intersection_b.sumocfg 複製，只差兩點：
+     1. 拿掉 SSM：不寫 ssm.xml.gz（不覆寫訓練標籤），SUMO 也跑得比較快
+     2. scale 0.3：只放原本 30% 的車，方便現場講解；sender 加 scale 參數可以臨時改
+     用法見 ue/sumo_ue_sender.py 開頭的說明（展示用即時模式）。
+     訓練、收資料一律用 intersection_b.sumocfg，不要用這個檔。 -->
+<!-- 路口 B的模擬設定：用哪個路網、哪些車流、跑多久、要量什麼。
+     看畫面：sumo-gui -c sumo/intersection_b/intersection_b.sumocfg
+     收資料：python -m training.build_dataset collect 加上場景代號（a、b 或 proxy）-->
+<sumoConfiguration>
+    <input>
+        <net-file value="intersection_b.net.xml"/>
+        <route-files value="traffic.rou.xml"/>
+    </input>
+
+    <time>
+        <begin value="0"/>
+        <!-- 跑到 3700 秒：收資料只取前 3600 秒（SPEC §4.2），多 100 秒讓最後的衝突記錄完整 -->
+        <end value="3700"/>
+        <!-- 每 0.1 秒算一步（SPEC §4.2）。不可改，模型輸入的 20 步 = 2 秒就是這樣來的 -->
+        <step-length value="0.1"/>
+    </time>
+
+    <processing>
+        <!-- 車流倍率：0.3 = 只放 30% 的車 -->
+        <scale value="0.3"/>
+        <!-- 開啟「子車道模型」：車道被切成 0.8 公尺寬的小格，機車可以在車道內
+             左右移動、從汽車旁邊鑽過去（SPEC §4.3「機車鑽行」）。只有路口 B 需要 -->
+        <lateral-resolution value="0.8"/>
+        <!-- 車輛相撞時只警告、不中止模擬 -->
+        <collision.action value="warn"/>
+        <!-- 卡住超過 300 秒的車會被移走，避免整個路口塞死 -->
+        <time-to-teleport value="300"/>
+    </processing>
+
+    <report>
+        <duration-log.statistics value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</sumoConfiguration>

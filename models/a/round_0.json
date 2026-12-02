@@ -1,0 +1,135 @@
+{
+  "node": "a",
+  "round": 0,
+  "epochs": 30,
+  "duration_s": 137.68,
+  "n_train": 262889,
+  "n_val": 56333,
+  "n_test": 56335,
+  "val": {
+    "macro_f1": 0.5022542656773286,
+    "accuracy": 0.9416505423109013,
+    "per_class": {
+      "safe": {
+        "precision": 0.9413,
+        "recall": 0.9997,
+        "f1": 0.9696,
+        "support": 52400
+      },
+      "caution": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2153
+      },
+      "danger": {
+        "precision": 0.9664,
+        "recall": 0.3719,
+        "f1": 0.5371,
+        "support": 1780
+      }
+    },
+    "danger_recall": 0.3719,
+    "confusion": [
+      [
+        52384,
+        0,
+        16
+      ],
+      [
+        2146,
+        0,
+        7
+      ],
+      [
+        1118,
+        0,
+        662
+      ]
+    ]
+  },
+  "test": {
+    "macro_f1": 0.5076828970556063,
+    "accuracy": 0.9416348628738794,
+    "per_class": {
+      "safe": {
+        "precision": 0.9413,
+        "recall": 0.9997,
+        "f1": 0.9696,
+        "support": 52360
+      },
+      "caution": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2165
+      },
+      "danger": {
+        "precision": 0.9656,
+        "recall": 0.3878,
+        "f1": 0.5534,
+        "support": 1810
+      }
+    },
+    "danger_recall": 0.3878,
+    "confusion": [
+      [
+        52345,
+        0,
+        15
+      ],
+      [
+        2155,
+        0,
+        10
+      ],
+      [
+        1108,
+        0,
+        702
+      ]
+    ]
+  },
+  "cross": {
+    "macro_f1": 0.3570308214549192,
+    "accuracy": 0.8600488739184995,
+    "per_class": {
+      "safe": {
+        "precision": 0.869,
+        "recall": 0.9921,
+        "f1": 0.9265,
+        "support": 13083
+      },
+      "caution": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1682
+      },
+      "danger": {
+        "precision": 0.2049,
+        "recall": 0.1117,
+        "f1": 0.1446,
+        "support": 376
+      }
+    },
+    "danger_recall": 0.1117,
+    "confusion": [
+      [
+        12980,
+        0,
+        103
+      ],
+      [
+        1622,
+        0,
+        60
+      ],
+      [
+        334,
+        0,
+        42
+      ]
+    ]
+  }
+}

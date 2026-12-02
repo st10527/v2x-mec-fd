@@ -25,7 +25,7 @@ def main(argv: list[str]) -> int:
     try:
         import sumolib
     except ImportError:
-        print("[FAIL] 找不到 sumolib。請先照 docs/STUDENT_GUIDE.md 第 2 章安裝。")
+        print("[FAIL] 找不到 sumolib。請先照 README「2. 安裝說明與流程」安裝。")
         return 1
 
     scen = argv[1]

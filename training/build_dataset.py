@@ -52,14 +52,14 @@ def collect(scenario: str, out: pathlib.Path | None = None,
     try:
         import traci                                     # noqa: F401
     except ImportError:
-        sys.exit("找不到 traci。請照 docs/STUDENT_GUIDE.md 第 2 章安裝 SUMO 1.27.0。")
+        sys.exit("找不到 traci。請照 README「2. 安裝說明與流程」安裝 SUMO 1.27.0。")
     import traci
 
     cfg = config.load()
     scen = cfg["sumo"]["scenarios"][scenario]
     sumocfg = config.path(scen["dir"], scen["config"])
     if not sumocfg.exists():
-        sys.exit(f"{sumocfg} 不存在。請先照 docs/STUDENT_GUIDE.md 第 4 章建立場景。")
+        sys.exit(f"{sumocfg} 不存在。請先照 README「2. 安裝說明與流程」建立場景。")
 
     net = config.path(scen["dir"], scen["config"].replace(".sumocfg", ".net.xml"))
     if not net.exists():

@@ -88,4 +88,18 @@ echo gtp5g | sudo tee /etc/modules-load.d/gtp5g.conf >/dev/null
 ok "已寫入 /etc/modules-load.d/gtp5g.conf"
 
 echo
-echo "完成。驗證：lsmod | grep gtp5g"
+echo
+echo "=== 6. 鎖定核心版本 ==="
+# gtp5g 是對目前核心編譯的；unattended-upgrades 若裝了新核心，重開機後 gtp5g 載不進去，
+# free5GC 的 UPF 會起不來（docs/platform-notes.md 115/11/04）。這裡只 hold，不移除任何套件；
+# 要升級核心時先 sudo apt-mark unhold，升級後重跑本腳本。
+HOLD="linux-image-${KVER} linux-headers-${KVER} linux-modules-${KVER}"
+for m in linux-generic linux-image-generic linux-headers-generic \
+         linux-virtual linux-image-virtual linux-headers-virtual; do
+  dpkg -s "$m" >/dev/null 2>&1 && HOLD="${HOLD} ${m}"
+done
+# shellcheck disable=SC2086
+sudo apt-mark hold ${HOLD} >/dev/null
+ok "已 hold：$(apt-mark showhold | tr '\n' ' ')"
+echo
+echo "完成。驗證：lsmod | grep gtp5g；apt-mark showhold"

@@ -19,16 +19,25 @@
     # 即時模式（VM2，需要 SUMO）
     python ue/sumo_ue_sender.py --intersection A --interface uesimtun0
 
+    # 展示用即時模式（待處理 #13）：關掉 SSM 的設定檔、只放 30% 車、每步至少 0.1 秒
+    python ue/sumo_ue_sender.py --intersection A --interface uesimtun0 \
+        --sumocfg demo.sumocfg --scale 0.3 --pace
+
     # 重播模式（任何機器）
     python ue/sumo_ue_sender.py --intersection A --replay sumo/intersection_a/states.jsonl.gz
 
     # Cloud 對照組（SPEC §8.1 的 MEC vs Cloud 延遲）
     python ue/sumo_ue_sender.py --intersection A --target http://<cloud>/v2x
+
+端到端延遲回報（待處理 #5，11/28）：
+    預設每 1 秒把這段期間成功的 T_total（ms）POST 給面板匯聚服務
+    （http://172.16.6.100/mec/dash/api/ue_report，用同一個綁 uesimtun0 的 client，經 5G），
+    面板即時模式因此能顯示端到端延遲。回報失敗（逾時 0.5 秒）只計數，不影響送 BSM。
+    --no-report 關掉；--target（Cloud 對照組）時預設不回報，要回報就明確給 --report-url。
 """
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import gzip
 import json
 import pathlib
@@ -86,13 +95,9 @@ def target_url(intersection: str, override: str | None, cfg: dict) -> str:
     return f"http://{gw}{route}"
 
 
-def send_one(client: httpx.Client, url: str, rec: dict, prev_rtt_ms: float | None = None) -> dict:
-    """送出一筆 BSM 並量測往返時間（SPEC §8.2 的 T1 與 T4）。
-
-    prev_rtt_ms：上一筆量到的端到端往返，夾帶給 MEC 記錄——往返只有 UE 量得到，
-    VM1 上的面板靠它顯示即時延遲（MEC 記在 inference log 的 ue_prev_rtt_ms）。
-    """
-    rec = dict(rec, msg_id=str(uuid.uuid4()), ts_ue=time.time(), prev_rtt_ms=prev_rtt_ms)
+def send_one(client: httpx.Client, url: str, rec: dict) -> dict:
+    """送出一筆 BSM 並量測往返時間（SPEC §8.2 的 T1 與 T4）。"""
+    rec = dict(rec, msg_id=str(uuid.uuid4()), ts_ue=time.time())
     t0 = rec["ts_ue"]
     try:
         r = client.post(f"{url}/bsm", json=rec)
@@ -116,12 +121,58 @@ def send_one(client: httpx.Client, url: str, rec: dict, prev_rtt_ms: float | Non
     }
 
 
-def iter_replay(path, step_length: float, realtime: bool, from_time: float | None = None):
-    """重播 states.jsonl(.gz)，依 sim_time 分組逐步送出。
+REPORT_INTERVAL_S = 1.0     # 每累積幾秒（實際時間）回報一次
+REPORT_MAX_VALUES = 2000    # 一次最多送幾筆（超過取最後的）
+REPORT_TIMEOUT_S = 0.5      # 回報逾時；回報只是給面板看，不能拖慢送 BSM
 
-    from_time 之前的時段直接略過、不放慢——否則 --realtime 配 --from-time 3068
-    會先空等約 5 分鐘才開始送。
+
+class E2EReporter:
+    """把 T_total 攢起來，每 ≥ 1 秒 POST 一次給匯聚服務（待處理 #5）。
+
+    任何例外都吞掉、只計數：回報失敗絕不能影響送 BSM。
     """
+
+    def __init__(self, client: httpx.Client, url: str, node: str,
+                 interval: float = REPORT_INTERVAL_S, clock=time.monotonic) -> None:
+        self.client, self.url, self.node = client, url, node
+        self.interval, self.clock = interval, clock
+        self.values: list[float] = []
+        self.errors = 0
+        self.sim_time: float | None = None
+        self.last = clock()
+        self.ok = 0            # 回報成功次數
+        self.failed = 0        # 回報失敗次數
+
+    def add(self, res: dict, sim_time: float | None) -> None:
+        if "error" in res:
+            self.errors += 1
+        else:
+            self.values.append(res["t_total_ms"])
+        if sim_time is not None:
+            self.sim_time = sim_time
+
+    def maybe_flush(self) -> None:
+        if self.clock() - self.last >= self.interval:
+            self.flush()
+
+    def flush(self) -> None:
+        self.last = self.clock()
+        if not self.values and not self.errors:
+            return
+        vals = [round(v, 3) for v in self.values[-REPORT_MAX_VALUES:]]
+        body = {"node": self.node, "values": vals, "errors": self.errors,
+                "sim_time": self.sim_time, "ts": time.time()}
+        self.values, self.errors = [], 0
+        try:
+            r = self.client.post(self.url, json=body, timeout=REPORT_TIMEOUT_S)
+            r.raise_for_status()
+            self.ok += 1
+        except Exception:
+            self.failed += 1
+
+
+def iter_replay(path, step_length: float, realtime: bool):
+    """重播 states.jsonl(.gz)，依 sim_time 分組逐步送出。"""
     p = pathlib.Path(path)
     if not p.exists():
         raise SystemExit(f"{p} 不存在。請先執行 "
@@ -137,7 +188,7 @@ def iter_replay(path, step_length: float, realtime: bool, from_time: float | Non
             t = rec["sim_time"]
             if cur is not None and t != cur:
                 yield cur, batch
-                if realtime and (from_time is None or cur >= from_time):
+                if realtime:
                     time.sleep(step_length)
                 batch = []
             cur = t
@@ -146,7 +197,22 @@ def iter_replay(path, step_length: float, realtime: bool, from_time: float | Non
         yield cur, batch
 
 
-def iter_traci(scenario: str, cfg: dict, inter: str):
+def resolve_sumocfg(override: str | None, scen: dict) -> pathlib.Path:
+    """--sumocfg 只給檔名時，到該路口的場景資料夾找（例如 demo.sumocfg）；否則當路徑。"""
+    if not override:
+        return config.path(scen["dir"], scen["config"])
+    p = pathlib.Path(override)
+    if not p.is_absolute() and p.parent == pathlib.Path("."):
+        cand = config.path(scen["dir"], override)
+        if cand.exists():
+            return cand
+    if not p.exists():
+        raise SystemExit(f"找不到 SUMO 設定檔 {override}")
+    return p.resolve()
+
+
+def iter_traci(scenario: str, cfg: dict, inter: str,
+               sumocfg_override: str | None = None, scale: float | None = None):
     """即時模式：TraCI 驅動 SUMO，每步產出該步所有車輛的 BSM。
 
     狀態擷取直接呼叫 training.build_dataset.iter_states——與建資料集用的是
@@ -155,18 +221,17 @@ def iter_traci(scenario: str, cfg: dict, inter: str):
     try:
         import traci
     except ImportError:
-        raise SystemExit("找不到 traci。請照 docs/STUDENT_GUIDE.md 第 2 章安裝 SUMO，"
+        raise SystemExit("找不到 traci。請照 README「2. 安裝說明與流程」安裝 SUMO，"
                          "或改用 --replay 模式。")
     from training.build_dataset import _sumo_binary, iter_states
     scen = cfg["sumo"]["scenarios"][scenario]
-    sumocfg = config.path(scen["dir"], scen["config"])
+    sumocfg = resolve_sumocfg(sumocfg_override, scen)
     binary = _sumo_binary()
-    # 關掉 SSM：場景設定檔會把 SSM 寫進場景目錄的 ssm.xml.gz（訓練標籤的來源），
-    # 這裡只需要車輛狀態。不關的話每跑一次就覆蓋標籤檔，--limit 中途停下還會留下殘缺版本
-    # （115/11/22 發現 VM2 上 A 路口的 ssm.xml.gz 被蓋成 663 bytes）；路口 A 的 SSM 也要 4 GB 記憶體。
-    traci.start([binary, "-c", str(sumocfg),
-                 "--step-length", str(cfg["sumo"]["step_length"]),
-                 "--device.ssm.probability", "0"])
+    cmd = [binary, "-c", str(sumocfg), "--step-length", str(cfg["sumo"]["step_length"])]
+    if scale is not None:
+        cmd += ["--scale", str(scale)]           # 車流倍率：0.3 = 只放原本 30% 的車
+    print(f"SUMO 設定檔 -> {sumocfg}" + (f"（scale {scale}）" if scale is not None else ""))
+    traci.start(cmd)
     try:
         for t, batch in iter_states(traci, inter):
             if batch:
@@ -188,10 +253,20 @@ def main(argv=None) -> int:
     ap.add_argument("--realtime", action="store_true",
                     help="重播時依 step-length 放慢到真實時間")
     ap.add_argument("--limit", type=int, default=None, help="只送前 N 筆")
-    ap.add_argument("--from-time", type=float, default=None,
-                    help="從模擬時間第 N 秒開始送（之前的略過）。模擬剛開始的幾秒路口幾乎沒車、"
-                         "沒有危險，只送開頭會看到全部是 0；要看到警示請從危險較多的時段開始，"
-                         "例如路口 B 的測試時段 --from-time 3068。每台車要先累積 2 秒資料才會推論")
+    ap.add_argument("--sumocfg", default=None,
+                    help="即時模式改用別的 SUMO 設定檔；只給檔名時到該路口的 sumo/ 資料夾找"
+                         "（展示用 demo.sumocfg：關掉 SSM，不會覆寫 ssm.xml.gz）")
+    ap.add_argument("--scale", type=float, default=None,
+                    help="即時模式的車流倍率（SUMO --scale），例如 0.3")
+    ap.add_argument("--pace", action="store_true",
+                    help="每個時間步至少花 step-length（0.1 秒）實際時間；"
+                         "車少時不會比真實快，送不完時不等待（不會追趕）")
+    ap.add_argument("--report-url", default=None,
+                    help="端到端延遲回報網址（每 1 秒 POST 一次給面板匯聚服務），"
+                         "預設 http://<mep_gateway>/mec/dash/api/ue_report；"
+                         "--target 時預設不回報")
+    ap.add_argument("--no-report", action="store_true",
+                    help="不回報端到端延遲給面板")
     ap.add_argument("--timeout", type=float, default=5.0)
     ap.add_argument("--out", default=None,
                     help="UE 端延遲 log 路徑，預設 logs/ue_{路口}.jsonl")
@@ -204,24 +279,45 @@ def main(argv=None) -> int:
     out = pathlib.Path(a.out or config.path("logs", f"ue_{node}.jsonl"))
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    source = (iter_replay(a.replay, float(cfg["sumo"]["step_length"]), a.realtime,
-                          a.from_time)
+    if a.replay and (a.sumocfg or a.scale is not None):
+        raise SystemExit("--sumocfg、--scale 只能用在即時模式（不加 --replay）")
+    step_len = float(cfg["sumo"]["step_length"])
+    source = (iter_replay(a.replay, step_len, a.realtime)
               if a.replay else
-              iter_traci(cfg["nodes"][node]["scenario"], cfg, inter))
+              iter_traci(cfg["nodes"][node]["scenario"], cfg, inter, a.sumocfg, a.scale))
 
     print(f"路口 {inter} -> {url}\n延遲 log -> {out}")
     sent, errors, lat = 0, 0, []
-    pred_cnt, rule_cnt = Counter(), Counter()
     client = build_client(a.interface, a.timeout)
+    report_url = None
+    if not a.no_report and (a.report_url or not a.target):
+        report_url = a.report_url or f"http://{cfg['network']['mep_gateway']}/mec/dash/api/ue_report"
+    reporter = E2EReporter(client, report_url, node) if report_url else None
+    print(f"端到端延遲回報 -> {report_url or '關閉'}")
     t_start = time.time()
+    next_step = time.monotonic()                 # --pace：下一步最早開始的時間
+    sim_first, last_report = None, time.monotonic()
     try:
-        with client, open(out, "a", encoding="utf-8") as fh:
+        with open(out, "a", encoding="utf-8") as fh:
             for sim_t, batch in source:
-                if a.from_time is not None and sim_t < a.from_time:
-                    continue
+                if a.pace:
+                    now = time.monotonic()
+                    if next_step > now:
+                        time.sleep(next_step - now)
+                    next_step = max(next_step, now) + step_len   # 落後就不追趕
+                now = time.monotonic()
+                if sim_first is None:
+                    sim_first = sim_t
+                elif now - last_report >= 30:    # 每 30 秒報一次：模擬時間、實際倍速
+                    last_report = now
+                    el = time.time() - t_start
+                    print(f"  sim {sim_t:.1f}s｜本步 {len(batch)} 台｜已送 {sent:,} 筆｜"
+                          f"倍速 {(sim_t - sim_first) / el:.2f}x"
+                          + (f"｜回報 成功 {reporter.ok}／失敗 {reporter.failed}" if reporter else ""),
+                          flush=True)
                 for rec in batch:
                     rec.setdefault("intersection", inter)
-                    res = send_one(client, url, rec, lat[-1] if lat else None)
+                    res = send_one(client, url, rec)
                     fh.write(json.dumps(res, ensure_ascii=False) + "\n")
                     sent += 1
                     if "error" in res:
@@ -230,12 +326,19 @@ def main(argv=None) -> int:
                             print(f"  送出失敗：{res['error']}")
                     else:
                         lat.append(res["t_total_ms"])
-                        pred_cnt[res.get("risk_pred")] += 1
-                        rule_cnt[res.get("risk_rule")] += 1
+                    if reporter:
+                        reporter.add(res, sim_t)
+                        reporter.maybe_flush()
                     if a.limit and sent >= a.limit:
                         raise StopIteration
     except (KeyboardInterrupt, StopIteration):
         pass
+    finally:
+        try:
+            if reporter:
+                reporter.flush()                  # 最後一批（含 Ctrl+C、--limit 結束）
+        finally:
+            client.close()
 
     dur = time.time() - t_start
     print(f"\n送出 {sent:,} 筆（失敗 {errors}）耗時 {dur:.1f}s")
@@ -245,10 +348,6 @@ def main(argv=None) -> int:
         p95 = arr[min(len(arr) - 1, int(len(arr) * 0.95))]
         print(f"端到端延遲 T_total：中位數 {p50:.2f} ms、p95 {p95:.2f} ms、"
               f"最大 {arr[-1]:.2f} ms")
-        names = {0: "安全", 1: "注意", 2: "危險", None: "未判定"}
-        fmt = lambda c: "、".join(f"{names.get(k, k)} {c[k]:,}" for k in sorted(c, key=lambda k: (k is None, k)))
-        print(f"模型判定 risk_pred：{fmt(pred_cnt)}")
-        print(f"平台規則 risk_rule：{fmt(rule_cnt)}")
     return 0 if errors == 0 else 1
 
 

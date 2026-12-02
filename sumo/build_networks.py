@@ -41,7 +41,7 @@ def find_tool(name: str) -> str | None:
 def main(argv: list[str]) -> int:
     netconvert = find_tool("netconvert")
     if not netconvert:
-        print("[失敗] 找不到 netconvert。請先照 docs/STUDENT_GUIDE.md 第 2 章安裝 SUMO，"
+        print("[失敗] 找不到 netconvert。請先照 README「2. 安裝說明與流程」安裝 SUMO，"
               "並確認已啟用虛擬環境。")
         return 1
 

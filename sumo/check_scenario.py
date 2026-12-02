@@ -126,7 +126,7 @@ def check_files(r: Report, d: pathlib.Path, scen: str) -> bool:
             r.ok(f"{fn}（{what}）")
         else:
             r.fail(f"缺少 {fn}（{what}）",
-                   f"照 docs/STUDENT_GUIDE.md 第 4 章建立 {scen}/{fn}")
+                   f"照 README「2. 安裝說明與流程」建立 {scen}/{fn}")
             all_ok = False
     for fn in need:
         p = d / fn
@@ -142,7 +142,7 @@ def check_files(r: Report, d: pathlib.Path, scen: str) -> bool:
 
 # 中央路口的型態是場景的「身分」：A 有號誌、B 支道停讓、公共場景右方車優先。
 # 公共場景尤其不能改——兩個路口必須持有位元相同的公共資料（SPEC §7.1），
-# 改了型態，公共資料就整份不同，和老師那邊的副本對不上。
+# 改了型態，公共資料就整份不同，和專案負責人那邊的副本對不上。
 CENTER_TYPE = {"intersection_a": "traffic_light", "intersection_b": "priority_stop",
                "proxy_public": "right_before_left"}
 
@@ -159,7 +159,7 @@ def check_center_type(r: Report, d: pathlib.Path, scen: str) -> None:
     else:
         r.fail(f"中央路口型態是 {got}，手冊規定 {want}",
                f"nodes.nod.xml 的 C 節點改回 type=\"{want}\" 後重建路網。"
-               "想改路口型態請先問老師，並記在 docs/tuning_log.md")
+               "想改路口型態請先問專案負責人")
 
 
 def check_network(r: Report, d: pathlib.Path, scen: str) -> bool:
@@ -424,7 +424,7 @@ def check_dataset(r: Report, scen: str) -> None:
             fr = s["feature_ranges"][k]
             r.warn(f"特徵 {k} 有 {v}% 被截斷（實際 {fr['actual_min']:.1f}~{fr['actual_max']:.1f}，"
                    f"設定 {fr['config_min']}~{fr['config_max']}）",
-                   "把這行輸出貼給老師，由老師決定要不要改 config.yaml 的值域（學生不要自己改）")
+                   "把這行輸出貼給專案負責人，由專案負責人決定要不要改 config.yaml 的值域（學生不要自己改）")
     else:
         r.ok("所有特徵截斷比例 < 1%（值域驗收通過）")
 
@@ -485,8 +485,8 @@ def main(argv: list[str]) -> int:
         print("全部通過。把這個畫面截圖貼到進度回報，然後做手冊第 8 章的「交付」。")
     elif total_f == 0:
         print(f"沒有失敗項目，有 {total_w} 項 [注意]。")
-        print("  [注意] 不擋你往下走，但每一項都要截圖貼給老師確認——")
-        print("  有些是老師要決定的事（例如 config.yaml 的值域），不是你要修的。")
+        print("  [注意] 不擋你往下走，但每一項都要截圖貼給專案負責人確認——")
+        print("  有些是專案負責人要決定的事（例如 config.yaml 的值域），不是你要修的。")
     else:
         print(f"失敗 {total_f} 項、注意 {total_w} 項。")
         print("  從最上面第一個 [失敗] 開始修，修完再跑一次。一次只修一項。")

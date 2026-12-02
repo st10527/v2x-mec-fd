@@ -1,0 +1,30 @@
+{
+  "round_0": {
+    "caution": 0.61,
+    "danger": 0.97
+  },
+  "current": {
+    "caution": 0.89,
+    "danger": 0.99
+  },
+  "round_1": {
+    "caution": 0.72,
+    "danger": 0.98
+  },
+  "round_2": {
+    "caution": 0.7,
+    "danger": 0.99
+  },
+  "round_3": {
+    "caution": 0.6,
+    "danger": 0.98
+  },
+  "round_4": {
+    "caution": 0.86,
+    "danger": 0.99
+  },
+  "round_5": {
+    "caution": 0.89,
+    "danger": 0.99
+  }
+}

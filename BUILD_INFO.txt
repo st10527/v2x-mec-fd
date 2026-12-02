@@ -1,0 +1,4 @@
+commit c53025a
+built  2026-12-02 00:15
+examples/replay_a.jsonl.gz  859527 筆（模擬時間 3068–3668 秒）
+examples/replay_b.jsonl.gz  75263 筆（同上）

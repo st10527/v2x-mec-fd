@@ -33,6 +33,5 @@ delivery_*.zip
 
 # macOS
 .DS_Store
-
-# 面板即時快照：VM1 上 v2x-live-monitor 每 0.5 秒改寫，不入版控
-dashboard/live.json
+dashboard/replay_live_*.json
+dist/

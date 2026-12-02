@@ -46,7 +46,7 @@
 | 115/09/23 | 團隊 | **決策：不依賴培訓營 VM 映像檔，自行從上游原始碼建置整套環境**，但保留 free5GC / UERANSIM / OAI-MEP 三個上游元件 | 決策與理由寫入 SPEC §15.7（v1.3）與 §16 修訂紀錄 |
 | 115/09/23 | Claude Code | 依上述決策撰寫 `deploy/versions.env` 與五支安裝腳本（gtp5g、Go、free5GC、UERANSIM、OAI-MEP） | gtp5g v0.9.16 與 UERANSIM v3.2.7 已在 VM 上實際建置成功；Go 1.24.5 經官方 checksum 驗證後安裝。**待團隊逐行審閱** |
 | 115/09/23 | Claude Code | 撰寫 `configure_free5gc.sh` / `configure_ueransim.sh` / `install_services.sh` / `free5gc_start.sh` / `gen_topology_env.py`，完成雙 VM 拓樸設定與 UE 用戶資料建立 | **端到端實測成功**：UE 註冊、PDU session、`UE→Gateway→MEC App` 回 200、`POST /bsm` 回傳推論結果。五個關鍵問題的根因與解法記於 `platform-notes.md` §7。**待團隊逐行審閱** |
-| 115/09/24 | Claude Code | 撰寫學生操作手冊 `docs/STUDENT_GUIDE.md` 與學生端工具（`sumo/build_networks.py`、`extract_stoplines.py`、`check_scenario.py`、`pack_delivery.py`、`training/make_proxy.py`） | 手冊中每一步都在 VM2（Linux）與全新 macOS 虛擬環境上實際執行驗證；`tests/test_student_guide.py` 自動檢查手冊中的場景檔。**待團隊逐行審閱，並由學生實際照做一次回饋** |
+| 115/09/24 | Claude Code | 撰寫學生操作手冊 `README` 與學生端工具（`sumo/build_networks.py`、`extract_stoplines.py`、`check_scenario.py`、`pack_delivery.py`、`training/make_proxy.py`） | 手冊中每一步都在 VM2（Linux）與全新 macOS 虛擬環境上實際執行驗證；`tests/test_student_guide.py` 自動檢查手冊中的場景檔。**待團隊逐行審閱，並由學生實際照做一次回饋** |
 | 115/09/24 | Claude Code | **三個 SUMO 場景的具體參數值（駕駛參數、車流分配、主線 / 支道拆分）由 AI 依 SPEC §4.3 的設計目標提出並實測調整**；設計目標本身（幾何、車種比例、流量、異質性方向）仍為團隊擬定 | 3600 秒實測通過 SPEC §4.3「A、B 明顯偏斜」驗收。調參過程（含失敗的嘗試）記於手冊 5.3 節。**企劃書描述場景時須如實說明參數值的來源** |
 | 115/09/24 | Claude Code | 資料管線修正：collect 改用 TraCI subscription、修正 sim_time 晚標一步、build 改串流、標籤改用逐步 TTC、SSM 輸出改 gzip | 串流 build 與舊版輸出逐筆位元相同（回歸驗證）；新增 12 項測試。**待團隊逐行審閱** |
 

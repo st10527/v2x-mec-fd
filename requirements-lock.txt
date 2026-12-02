@@ -1,0 +1,25 @@
+# 決賽展示環境實際使用的版本（115/12/01 自 VM1、VM2 的 .venv 匯出；Ubuntu 22.04.5、Python 3.10.12）
+# 安裝：
+#   python3 -m venv .venv
+#   .venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1
+#   .venv/bin/pip install -r requirements-lock.txt
+# 只要能跑、不要求逐版相同時，用 requirements.txt（最低版本）即可。
+
+# MEC App（VM1）
+fastapi==0.143.0
+starlette==1.7.0
+pydantic==2.14.1
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+PyYAML==6.0.3
+
+# 模型與資料（VM1 推論與訓練；torch 為 CPU 版，見上方安裝指令）
+torch==2.14.1
+numpy==2.2.6
+
+# 作圖
+matplotlib==3.10.9
+
+# SUMO 介面（VM2；場景建置與資料集需 SUMO 1.27.0 本體，見 requirements-student.txt）
+traci==1.27.0
+sumolib==1.27.0

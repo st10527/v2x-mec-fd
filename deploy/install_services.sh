@@ -29,7 +29,7 @@ case "${1:-}" in
      esac ;;
 esac
 
-vm1_units() { echo "free5gc mec-app-a mec-app-b v2x-vm1-boot v2x-dashboard v2x-live-monitor"; }
+vm1_units() { echo "free5gc mec-app-a mec-app-b v2x-vm1-boot"; }
 vm2_units() { echo "ueransim-gnb ueransim-ue ueransim-watchdog.timer"; }
 units() { [[ "$ROLE" == "vm1" ]] && vm1_units || vm2_units; }
 
@@ -107,6 +107,10 @@ Type=simple
 User=$(id -un)
 WorkingDirectory=${ROOT}
 Environment=MEC_NODE=${node}
+# PyTorch 只用 1 條執行緒（2026-11-27）：預設 = CPU 數，OpenMP 執行緒會空轉；
+# A、B 兩個 MEC 搶 4 顆 vCPU 時推論從 0.3 ms 變成 40～100 ms。模型很小，1 條最快
+Environment=OMP_NUM_THREADS=1
+Environment=MKL_NUM_THREADS=1
 ExecStart=${PY} -m uvicorn mec_app.app:app --host 172.16.6.10 --port ${port} --log-level info
 StandardOutput=append:${ROOT}/logs/mec_${node}.out
 StandardError=append:${ROOT}/logs/mec_${node}.out
@@ -138,50 +142,9 @@ TimeoutStartSec=600
 WantedBy=multi-user.target
 EOF
   ok "已寫入 v2x-vm1-boot.service"
-
-  # 展示面板（靜態網頁）：綁 N6 位址的 5010，經 Kong 的 /mec/dash 路由對外（deploy/kong_routes.sh）。
-  # 面板以相對路徑讀 data.json，網址必須是 /mec/dash/（結尾有斜線），否則會抓成 /mec/data.json 而 404。
-  sudo tee /etc/systemd/system/v2x-dashboard.service >/dev/null <<EOF
-[Unit]
-Description=V2X dashboard static files (Kong route /mec/dash)
-After=network-online.target v2x-n6-addr.service
-Wants=network-online.target v2x-n6-addr.service
-
-[Service]
-Type=simple
-User=$(id -un)
-ExecStart=/usr/bin/python3 -m http.server 5010 --bind 172.16.6.10 --directory ${ROOT}/dashboard
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-EOF
-  ok "已寫入 v2x-dashboard.service"
-
-  # 面板即時資料：讀 logs/inference_{a,b}.jsonl，每 0.5 秒寫一次 dashboard/live.json（live_bridge/monitor.py）。
-  # 只從檔尾讀新資料，log 被改名或清空會自動從頭讀；live.json 已移出版控，不會擋 git pull。
-  sudo tee /etc/systemd/system/v2x-live-monitor.service >/dev/null <<EOF
-[Unit]
-Description=V2X dashboard live snapshot (inference log -> dashboard/live.json)
-After=mec-app-a.service mec-app-b.service
-
-[Service]
-Type=simple
-User=$(id -un)
-WorkingDirectory=${ROOT}
-ExecStart=${PY} live_bridge/monitor.py
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-EOF
-  ok "已寫入 v2x-live-monitor.service"
   bash "${ROOT}/deploy/run_all.sh" --stop >/dev/null 2>&1 || true   # 收掉 nohup 起的舊行程
   sudo systemctl daemon-reload
-  sudo systemctl enable mec-app-a mec-app-b v2x-vm1-boot v2x-dashboard v2x-live-monitor >/dev/null 2>&1 || true
-  sudo systemctl restart v2x-dashboard v2x-live-monitor
+  sudo systemctl enable mec-app-a mec-app-b v2x-vm1-boot >/dev/null 2>&1 || true
   sudo systemctl restart mec-app-a mec-app-b
   ok "MEC App A／B 已啟動"
   sudo systemctl restart v2x-vm1-boot

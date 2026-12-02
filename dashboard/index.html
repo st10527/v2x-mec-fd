@@ -1,3 +1,4 @@
+﻿
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -5,2306 +6,2552 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>V2X 智慧路口監控中心</title>
   <style>
+    /* 11/29 面板美化：配色與決賽簡報一致；安全／注意／危險三色全頁統一（地圖、卡片、警示表、單車視角、圖例） */
+    :root {
+      --bg: #0B1526;
+      --card: #13233D;
+      --tile: #0F1C31;
+      --tile-2: #182B49;
+      --line: #22385A;
+      --line-2: #2E4A72;
+      --text: #E8F0FA;
+      --muted: #93A7C2;
+      --dim: #6B819F;
+      --accent: #2DD4BF;
+      --accent-ink: #062A26;
+      --orange: #FF8A3D;
+      --safe: #4ADE80;
+      --caution: #FACC15;
+      --danger: #F87171;
+      --gray: #64748B;
+      --radius: 12px;
+      --gap: 16px;
+    }
+
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: #0b1220;
-      color: #edf4ff;
-      font-family: Arial, "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
     }
 
+    button, select, input { font: inherit; }
+
+    /* ---- 頁首：標題｜模式｜資料來源 一列 ---- */
     header {
-      padding: 24px 32px;
-      background: #121e32;
-      border-bottom: 1px solid #293b55;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 24px;
+      padding: 12px 28px;
+      background: #0E1B30;
+      border-bottom: 1px solid var(--line);
+    }
+    header .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.02em; }
+    header .brand p { margin: 0; font-size: 13px; color: var(--muted); }
+    h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    p { color: var(--muted); }
+
+    header .status {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--tile-2);
+      border: 1px solid var(--line-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    header .status::before {
+      content: "";
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
     }
 
-    h1 { margin: 0 0 8px; font-size: 26px; }
-    h2 { margin-top: 0; font-size: 19px; }
-    p { color: #a9bdd5; }
-
-    main {
-      max-width: 1400px;
-      margin: auto;
-      padding: 24px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: #152238;
-      border: 1px solid #30435d;
-      border-radius: 14px;
-      padding: 22px;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 7px 12px;
-      border-radius: 8px;
-      background: #35445a;
-      color: #dce7f5;
-      font-weight: bold;
-    }
-
-    .road {
-      position: relative;
-      height: 230px;
-      background: #243346;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 18px 0;
-    }
-
-    .horizontal {
-      position: absolute;
-      top: 88px;
-      width: 100%;
-      height: 54px;
-      background: #394b61;
-      border-top: 2px dashed #9aa9ba;
-      border-bottom: 2px dashed #9aa9ba;
-    }
-
-    .vertical {
-      position: absolute;
-      left: calc(50% - 27px);
-      width: 54px;
-      height: 100%;
-      background: #394b61;
-      border-left: 2px dashed #9aa9ba;
-      border-right: 2px dashed #9aa9ba;
-    }
-
-    .junction-label {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      padding: 6px 10px;
-      background: #101a2bcc;
-      border-radius: 6px;
-      font-size: 13px;
-    }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .metric {
-      background: #101c30;
-      padding: 15px;
-      border-radius: 10px;
-    }
-
-    .metric small {
-      display: block;
-      color: #9cb1c9;
-      margin-bottom: 9px;
-    }
-
-    .metric strong {
-      font-size: 20px;
-      color: #e5f1ff;
-    }
-
-    .note {
-      color: #9cb1c9;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .wide { margin-bottom: 20px; }
-
-
-#alert-list {
-  max-height: 360px;
-  overflow: auto;
-  border: 1px solid #30435d;
-  border-radius: 10px;
-}
-
-#alert-list table {
-  min-width: 650px;
-}
-
-#alert-list th {
-  position: sticky;
-  top: 0;
-  background: #243650;
-  z-index: 1;
-}
-
-#alert-list tr:hover td {
-  background: #20324b;
-}
-
-/* AI 風險等級視覺化 */
-.risk-safe {
-  color: #4ade80 !important;
-}
-
-.risk-caution {
-  color: #facc15 !important;
-}
-
-.risk-danger {
-  color: #f87171 !important;
-}
-
-.risk-safe,
-.risk-caution,
-.risk-danger {
-  font-weight: bold;
-}
-
-
-    @media (max-width: 750px) {
-      .grid { grid-template-columns: 1fr; }
-      header { padding: 20px; }
-      main { padding: 14px; }
-    }
-      /* Dashboard data mode controls */
     #data-mode-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
+      gap: 4px;
+      padding: 4px;
+      background: var(--tile);
+      border: 1px solid var(--line);
+      border-radius: 999px;
     }
-
-    #data-mode-controls button,
-    #replay-controls button {
-      padding: 10px 20px;
-      border: 1px solid #38bdf8;
-      border-radius: 10px;
-      background: #172b46;
-      color: #e0f2fe;
-      font-size: 14px;
-      font-weight: bold;
+    #data-mode-controls button {
+      padding: 7px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
+    }
+    #data-mode-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #data-mode-controls button:not(:disabled):hover { color: var(--text); background: var(--tile-2); }
+    #data-mode-controls button.active { background: var(--accent); color: var(--accent-ink); }
+
+    /* ---- 卡片與共用 ---- */
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .wide { margin-bottom: 20px; }
+
+    /* ⓘ：說明收在這裡，點開才出現 */
+    .info {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; padding: 0; flex: none;
+      border: 1px solid var(--line-2); border-radius: 50%;
+      background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 700; font-style: normal; line-height: 1; cursor: pointer;
+    }
+    .info:hover, .info[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+    .info-pop {
+      margin: 8px 0 12px;
+      padding: 10px 14px;
+      background: var(--tile);
+      border: 1px solid var(--line-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .info-pop[hidden] { display: none; }
+
+    /* 按鈕：一般（外框）、群組（分段）、啟用（青色） */
+    .btn, #sender-controls button, #playback-controls button, #playback-controls select, #fd-events button {
+      padding: 7px 14px;
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      background: var(--tile-2);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #sender-controls button:not(:disabled):hover, #playback-controls button:not(:disabled):hover,
+    #playback-controls select:hover, #fd-events button:not(:disabled):hover { border-color: var(--accent); }
+    #sender-controls button:disabled, #playback-controls button:disabled, #fd-events button:disabled {
+      opacity: 0.4; cursor: not-allowed;
+    }
+    #sender-controls button.active, #playback-controls button.active {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700;
     }
 
-    #data-mode-controls button:disabled,
-    #replay-controls button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    /* 風險等級文字色（全頁同一組） */
+    .risk-safe { color: var(--safe) !important; }
+    .risk-caution { color: var(--caution) !important; }
+    .risk-danger { color: var(--danger) !important; }
+    .risk-safe, .risk-caution, .risk-danger { font-weight: bold; }
+
+    /* ---- 即時／歷史回放面板 ---- */
+    #live-panel, #showcase-panel { margin: 16px auto 0; max-width: 1880px; padding: 16px 20px 20px; }
+    #showcase-panel { max-width: 1500px; }   /* 圖表是等比例 SVG，太寬會大到一頁放不下 */
+    .panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .panel-head .panel-status { margin-left: auto; font-size: 13px; color: var(--dim); }
+    #live-status:empty { display: none; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 0; }
+
+    /* 判斷依據：分段按鈕 */
+    #basis-controls {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 14px; color: var(--muted);
+    }
+    #basis-controls .seg {
+      display: inline-flex; padding: 3px; gap: 3px;
+      background: var(--tile); border: 1px solid var(--line); border-radius: 10px;
+    }
+    #basis-controls .seg button {
+      padding: 5px 14px; border: 0; border-radius: 7px;
+      background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    #basis-controls .seg button:hover { color: var(--text); }
+    #basis-controls .seg button.active { background: var(--accent); color: var(--accent-ink); }
+    #basis-note { flex-basis: 100%; margin: 4px 0 0; }
+
+    /* sender 按鈕列（#23） */
+    #sender-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      padding: 0; margin: 0; font-size: 14px;
+    }
+    #sender-controls .sender-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    #sender-controls button.sender-stop { border-color: #7F3A3A; }
+    #sender-controls button.sender-stop:not(:disabled):hover { border-color: var(--danger); }
+    #sender-status { color: var(--text); }
+    #sender-manual, #sender-hint { color: var(--caution); }
+
+    /* 歷史回放控制列 */
+    #playback-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      background: var(--tile); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 12px; margin: 12px 0 0;
+    }
+    #playback-controls .pb-group { display: flex; gap: 6px; align-items: center; }
+    #playback-controls select { background: var(--tile-2); }
+    #playback-range { flex: 1 1 240px; min-width: 180px; accent-color: var(--accent); }
+    #playback-time { color: var(--text); min-width: 13em; font-size: 14px; }
+    .playback-badge {
+      display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px;
+      background: #5A3A12; color: #FFD9A8; font-size: 13px; vertical-align: 2px;
     }
 
-    #data-mode-controls button:not(:disabled):hover,
-    #replay-controls button:not(:disabled):hover {
-      background: #164e63;
+    /* 地圖區：路口 A｜路口 B｜這台車 */
+    .live-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px;
+      gap: var(--gap);
+      margin-top: 14px;
+      align-items: start;
+    }
+    .live-node { min-width: 0; }
+    .node-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+    .live-node h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .conn {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--muted); white-space: nowrap;
+    }
+    .conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gray); }
+    .conn.ok::before { background: var(--safe); }
+    .conn.bad { color: var(--danger); }
+    .conn.bad::before { background: var(--danger); }
+    .conn.pb { color: #FFD9A8; }
+    .conn.pb::before { background: var(--orange); }
+    .conn:empty { display: none; }
+
+    /* 每個路口的重點數字：端到端、MEC 處理、車輛＋累計告警 */
+    .node-kpis { display: flex; gap: 8px; margin: 0 0 8px; }
+    .live-stats { display: flex; gap: 8px; flex: 3 1 0; min-width: 0; }
+    .live-stats:empty { display: none; }
+    .kpi {
+      flex: 1 1 0; min-width: 0;
+      background: var(--tile); border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px 12px 8px;
+    }
+    .kpi small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .kpi strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+    .kpi strong .u { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+    .kpi em { display: block; font-style: normal; font-size: 12px; color: var(--dim); white-space: nowrap; }
+    .kpi.hero { border-color: rgba(45, 212, 191, 0.55); }
+    .kpi.hero strong { color: var(--accent); }
+    .kpi.muted strong { color: var(--dim); }
+
+    .risk-card {
+      flex: 2 1 0; min-width: 0;
+      background: var(--tile); border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px 12px 8px;
+    }
+    .risk-card:empty { display: none; }
+    .risk-card h4 { margin: 0; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+    .risk-card .rc-row { display: flex; gap: 14px; align-items: baseline; }
+    .risk-card .rc-m strong { font-size: 26px; font-weight: 700; line-height: 1.15; }
+    .risk-card .rc-m small { font-size: 13px; color: var(--muted); margin-left: 4px; }
+    .risk-card .rc-now { font-size: 12px; color: var(--dim); white-space: nowrap; }
+    .risk-card .rc-now b { font-weight: 700; }
+
+    .live-map {
+      display: block;
+      width: min(100%, calc(100vh - 340px));
+      min-width: 260px;
+      aspect-ratio: 1;
+      margin: 0 auto;
+      background: #1A2A44;
+      border-radius: 10px;
+    }
+    .live-map [data-vid] { cursor: pointer; }
+    .live-sub {
+      display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px;
+      font-size: 12px; color: var(--dim);
+    }
+    .live-sub span.bad { color: var(--danger); }
+    .live-sub:empty { display: none; }
+    .live-halo { animation: live-pulse 1s ease-in-out infinite; }
+    @keyframes live-pulse { 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .live-halo { animation: none; } }
+
+    .live-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px;
+      font-size: 13px; color: var(--muted); margin: 14px 0 0;
+    }
+    .live-legend i {
+      display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+      margin-right: 6px; vertical-align: -1px;
+    }
+    .live-legend i.ln { width: 24px; height: 0; border-radius: 0; border-top: 2px solid; vertical-align: 3px; }
+    #legend-basis { margin-left: auto; color: var(--accent); font-weight: 700; }
+
+    #live-alerts-title { margin: 18px 0 8px; font-size: 16px; font-weight: 700; }
+    .live-alerts { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .live-alerts .note { padding: 10px 14px; margin: 0; }
+    .live-alerts table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+    .live-alerts th {
+      position: sticky; top: 0; background: var(--tile-2); text-align: left;
+      padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--muted);
+    }
+    .live-alerts td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+    .live-alerts tr:hover td { background: rgba(45, 212, 191, 0.06); }
+
+    /* ---- 單車視角（#24，11/29） ---- */
+    .focus-panel {
+      background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .focus-panel .fp-head { display: flex; align-items: center; gap: 8px; }
+    .focus-panel h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .fp-auto { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .fp-auto input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+    .fp-badge {
+      display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px;
+      background: rgba(45, 212, 191, 0.15); color: var(--accent); font-size: 12px; font-weight: 700;
+    }
+    .fp-badge[hidden] { display: none; }
+    .fp-light-row { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; }
+    .fp-light {
+      flex: none; width: 84px; height: 84px; border-radius: 50%;
+      background: var(--gray); border: 4px solid rgba(255, 255, 255, 0.08);
+    }
+    .fp-light.lv0 { background: var(--safe); box-shadow: 0 0 22px rgba(74, 222, 128, 0.45); }
+    .fp-light.lv1 { background: var(--caution); box-shadow: 0 0 22px rgba(250, 204, 21, 0.45); }
+    .fp-light.lv2 { background: var(--danger); box-shadow: 0 0 26px rgba(248, 113, 113, 0.6); }
+    .fp-level { font-size: 30px; font-weight: 700; line-height: 1.1; }
+    .fp-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .fp-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+    .fp-facts dt { color: var(--muted); white-space: nowrap; }
+    .fp-facts dd { margin: 0; font-weight: 600; word-break: break-all; }
+    .fp-foot { margin: 12px 0 0; font-size: 12px; color: var(--dim); }
+
+    /* ---- 歷史回放「協同對照」（11/28）：A 路口 5 件、三個模型切換；要錄影，字大、對比高 ---- */
+    #fd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 12px 0 0; }
+    #fd-models { display: flex; flex-wrap: wrap; gap: 10px; }
+    #fd-models button {
+      font-size: 19px; font-weight: 700; padding: 10px 20px; min-width: 200px;
+      background: var(--tile); color: var(--muted); border: 2px solid var(--line-2); border-radius: 12px; cursor: pointer;
+    }
+    #fd-models button small { display: block; font-size: 13px; font-weight: 400; color: var(--dim); margin-top: 2px; }
+    #fd-models button:hover { border-color: var(--accent); color: var(--text); }
+    #fd-models button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    #fd-models button.active small { color: #0E4A42; }
+    #fd-events { display: flex; align-items: center; gap: 10px; }
+    #fd-events button { font-size: 16px; padding: 9px 14px; }
+    #fd-event-no { font-size: 20px; font-weight: 700; min-width: 6.5em; text-align: center; }
+    .fd-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .fd-badge {
+      align-self: flex-start; font-size: 15px; font-weight: 700; color: var(--accent);
+      background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.5);
+      border-radius: 999px; padding: 4px 14px;
+    }
+    .fd-box { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+    #fd-countdown { font-size: 44px; font-weight: 700; line-height: 1.15; }
+    #fd-countdown.near { color: var(--orange); }
+    #fd-countdown.hit { color: var(--danger); }
+    #fd-countdown-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    #fd-countdown-sub:empty { display: none; }
+    #fd-model-now { font-size: 20px; font-weight: 700; }
+    #fd-event-info { font-size: 15px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+    .fd-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .fd-table th, .fd-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+    .fd-table th { font-size: 13px; color: var(--muted); font-weight: 400; }
+    .fd-table th:first-child, .fd-table td:first-child { text-align: left; }
+    .fd-table tr.cur td { background: rgba(45, 212, 191, 0.12); font-weight: 700; }
+    .fd-table td.miss { color: var(--danger); }
+    .fd-table td.hit { color: var(--safe); }
+    .fd-table-title { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+    #fd-caption { font-size: 16px; color: var(--text); line-height: 1.7; margin: 12px 0 0; }
+    .fd-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); }
+    .fd-legend i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+
+    /* ---- 成果展示（#22）：靜態 showcase.json，SVG 自己畫 ---- */
+    .sc-section { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
+    .sc-section h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; }
+    .sc-section h4 { margin: 0 0 6px; font-size: 15px; color: var(--text); }
+    .sc-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .sc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+    .sc-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .sc-card .lbl { font-size: 13px; color: var(--muted); }
+    .sc-card .val { font-size: 26px; font-weight: 700; color: var(--accent); margin: 4px 0 2px; }
+    .sc-card .det { font-size: 12px; color: var(--dim); }
+    .sc-chart svg { width: 100%; height: auto; display: block; }
+    .sc-chart svg text { font-family: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", Arial, sans-serif; }
+    .sc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+    .sc-legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid; vertical-align: 4px; margin-right: 6px; }
+    .sc-legend i.box { width: 12px; height: 12px; border: 0; border-radius: 3px; vertical-align: -1px; }
+    .sc-source { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
+    .sc-note { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.7; }
+    .sc-section details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .sc-section details summary { cursor: pointer; }
+    .sc-table { border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+    .sc-table th, .sc-table td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; color: var(--text); }
+    .sc-table th:first-child, .sc-table td:first-child { text-align: left; }
+    #sc-tip {
+      position: fixed; pointer-events: none; z-index: 10; display: none;
+      background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px;
+      font-size: 13px; color: var(--text); line-height: 1.5; white-space: nowrap;
+    }
+    #sc-tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+    .status { font-weight: bold; }
+
+    footer {
+      max-width: 1880px; margin: 0 auto; padding: 14px 28px 22px;
+      font-size: 12px; color: var(--dim); text-align: center;
     }
 
-    #data-mode-controls button.active {
-      background: #0369a1;
-      border-color: #7dd3fc;
-      color: white;
+    /* ---- 窄螢幕：這台車放地圖下面；再窄就一欄 ---- */
+    @media (max-width: 1280px) {
+      .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .focus-panel { grid-column: 1 / -1; }
+      .kpi strong, .risk-card .rc-m strong { font-size: 22px; }
+    }
+    @media (max-width: 900px) { .sc-row { grid-template-columns: 1fr; } }
+    @media (max-width: 750px) {
+      .live-grid { grid-template-columns: 1fr; }
+      .node-kpis { flex-wrap: wrap; }
+      header { padding: 12px 14px; }
+      header .status { margin-left: 0; }
+      .live-map { width: 100%; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>V2X 智慧路口安全監控中心</h1>
-    <p>SUMO × 5G × MEC × Federated Distillation</p>
-    <span class="status">資料來源：尚未連線</span>
-    <div id="data-mode-controls" style="margin-top: 16px;">
-      <button type="button" id="history-mode-btn" disabled>
-        歷史資料
-      </button>
-      <button type="button" id="local-mode-btn" disabled>
-        交通監控
-      </button>
-      <button type="button" id="replay-mode-btn" disabled>
-        歷史 UE 重播
-      </button>
+    <div class="brand">
+      <h1>V2X 智慧路口安全監控中心</h1>
+      <p>SUMO × 5G × MEC × Federated Distillation</p>
     </div>
+    <div id="data-mode-controls" role="group" aria-label="模式">
+      <button type="button" id="live-mode-btn" disabled>即時（MEC）</button>
+      <button type="button" id="playback-mode-btn" disabled>歷史回放</button>
+      <button type="button" id="showcase-mode-btn" disabled>成果展示</button>
+    </div>
+    <span class="status">資料來源：尚未連線</span>
   </header>
 
-  <section id="local-monitor-panel"
-           class="card"
-           style="display:none; margin:24px auto 0; max-width:1352px;">
-    <h2 id="monitor-source-title">雙路口交通監控</h2>
-    <p id="monitor-source-note" class="note">
-      等待載入監控資料。
+  <section id="live-panel" class="card" style="display:none;">
+    <div class="panel-head">
+      <h2 id="live-title">即時監控｜MEC 即時資料</h2>
+      <button type="button" class="info" aria-controls="live-desc" aria-expanded="false" title="說明">i</button>
+      <span id="live-status" class="panel-status" role="status" aria-live="polite">尚未連線</span>
+    </div>
+    <p id="live-desc" class="info-pop" hidden>
+      匯聚服務每 0.5 秒向兩個路口的 MEC App 拉取最新推論結果；畫面為路口中心 ±100 m（SUMO 座標）。
+      點一台車看「這台車」；滑鼠移到車上可看細節。
     </p>
 
-    <div class="grid" style="margin-bottom:0;">
-      <div class="metric">
-        <small>路口 A｜最新車輛</small>
-        <strong id="local-a-vehicle">等待資料</strong>
-        <p id="local-a-status" class="note">尚未載入</p>
+    <div class="toolbar">
+      <!-- 即時與歷史回放（協同對照除外）：判斷依據切換（#4a；預設 AI 模型，記在 localStorage） -->
+      <div id="basis-controls" role="group" aria-label="判斷依據">
+        <span>判斷依據</span>
+        <span class="seg">
+          <button type="button" data-basis="model" title="顏色、警示表、告警只看模型 risk_pred（TTC 規則是對照組）">AI 模型</button>
+          <button type="button" data-basis="max" title="模型與 TTC 規則取較高者">AI＋TTC 規則</button>
+        </span>
+        <button type="button" class="info" aria-controls="basis-note" aria-expanded="false" title="說明">i</button>
+        <p id="basis-note" class="info-pop" hidden></p>
       </div>
-
-      <div class="metric">
-        <small>路口 B｜最新車輛</small>
-        <strong id="local-b-vehicle">等待資料</strong>
-        <p id="local-b-status" class="note">尚未載入</p>
-      </div>
-    </div>
-
-
-<div id="live-map-panel" style="margin-top:24px;">
-  <h2>雙路口交通監控</h2>
-
-  <div style="display:grid;
-              grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-              gap:16px;">
-
-    <div class="card">
-      <h3>路口 A | 號誌十字路口</h3>
-
-      <div id="live-map-a"
-           style="width:100%;min-width:0;">
-      </div>
-
-      <div style="display:grid;
-                  grid-template-columns:repeat(2,minmax(0,1fr));
-                  gap:8px;margin-top:12px;">
-
-        <div class="metric">
-          <small>車輛總數</small>
-          <strong id="live-a-count"
-                  style="color:#e2e8f0;">
-            &mdash;
-          </strong>
+      <!-- 即時模式才顯示（#23）：用按鈕在 VM2 啟動／停止 A、B 兩個 sender（只有固定預設） -->
+      <div id="sender-controls" style="display:none;">
+        <div class="sender-btns" role="group" aria-label="控制 VM2 的 sender">
+          <button type="button" data-sender-preset="live03" title="demo.sumocfg、scale 0.3、--pace">▶ 現場 SUMO（車少）</button>
+          <button type="button" data-sender-preset="live10" title="demo.sumocfg、scale 1.0、--pace">▶ 現場 SUMO（原車流）</button>
+          <button type="button" id="sender-stop" class="sender-stop" title="停掉所有 sender（含終端機手動開的）">■ 停止</button>
         </div>
-
-        <div class="metric">
-          <small>尚未判定</small>
-          <strong id="live-a-unclassified"
-                  style="color:#94a3b8;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>安全</small>
-          <strong id="live-a-safe"
-                  style="color:#22c55e;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>注意</small>
-          <strong id="live-a-caution"
-                  style="color:#facc15;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>危險</small>
-          <strong id="live-a-danger"
-                  style="color:#ef4444;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>未知</small>
-          <strong id="live-a-unknown"
-                  style="color:#94a3b8;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>RTT (上一筆)</small>
-          <strong id="live-a-rtt"
-                  style="color:#60a5fa;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>MEC 處理時間</small>
-          <strong id="live-a-mec"
-                  style="color:#4ade80;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>模型推論時間</small>
-          <strong id="live-a-infer"
-                  style="color:#c084fc;">
-            &mdash;
-          </strong>
-        </div>
-
-
+        <span id="sender-status" role="status" aria-live="polite">sender 狀態讀取中…</span>
+        <span id="sender-manual"></span>
+        <span id="sender-hint"></span>
       </div>
     </div>
 
-    <div class="card">
-      <h3>路口 B | 無號誌 T 字路口</h3>
-
-      <div id="live-map-b"
-           style="width:100%;min-width:0;">
+    <!-- 歷史回放模式才顯示（11/27） -->
+    <div id="playback-controls" style="display:none;">
+      <div class="pb-group">
+        <select id="playback-file" aria-label="選擇錄製"></select>
       </div>
+      <div class="pb-group">
+        <button type="button" id="playback-back" title="上一步 0.1 秒（暫停時，←）">◀ 0.1s</button>
+        <button type="button" id="playback-play" title="播放／暫停（空白鍵）">▶ 播放</button>
+        <button type="button" id="playback-fwd" title="下一步 0.1 秒（暫停時，→）">0.1s ▶</button>
+      </div>
+      <div class="pb-group" id="playback-speeds" role="group" aria-label="播放速度"></div>
+      <button type="button" id="playback-next-danger" title="跳到下一筆「危險」警示並暫停">跳到下一個危險 ⏭</button>
+      <input type="range" id="playback-range" min="0" max="0" step="1" value="0" aria-label="回放進度">
+      <span id="playback-time">—</span>
+    </div>
 
-      <div style="display:grid;
-                  grid-template-columns:repeat(2,minmax(0,1fr));
-                  gap:8px;margin-top:12px;">
-
-        <div class="metric">
-          <small>車輛總數</small>
-          <strong id="live-b-count"
-                  style="color:#e2e8f0;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>尚未判定</small>
-          <strong id="live-b-unclassified"
-                  style="color:#94a3b8;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>安全</small>
-          <strong id="live-b-safe"
-                  style="color:#22c55e;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>注意</small>
-          <strong id="live-b-caution"
-                  style="color:#facc15;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>危險</small>
-          <strong id="live-b-danger"
-                  style="color:#ef4444;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>未知</small>
-          <strong id="live-b-unknown"
-                  style="color:#94a3b8;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>RTT (上一筆)</small>
-          <strong id="live-b-rtt"
-                  style="color:#60a5fa;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>MEC 處理時間</small>
-          <strong id="live-b-mec"
-                  style="color:#4ade80;">
-            &mdash;
-          </strong>
-        </div>
-
-        <div class="metric">
-          <small>模型推論時間</small>
-          <strong id="live-b-infer"
-                  style="color:#c084fc;">
-            &mdash;
-          </strong>
-        </div>
-
-
+    <!-- 歷史回放「協同對照」才顯示（11/28）：三個模型切換、事件切換 -->
+    <div id="fd-controls" style="display:none;">
+      <div id="fd-models" role="group" aria-label="切換模型"></div>
+      <div id="fd-events">
+        <button type="button" id="fd-prev">◀ 上一件</button>
+        <span id="fd-event-no">第 1／5 件</span>
+        <button type="button" id="fd-next">下一件 ▶</button>
       </div>
     </div>
 
-  </div>
+    <div class="live-grid">
+      <div class="live-node">
+        <div class="node-head">
+          <h3 id="live-title-a">路口 A｜號誌十字路口</h3>
+          <span id="live-conn-a" class="conn"></span>
+        </div>
+        <div class="node-kpis">
+          <div id="live-stats-a" class="live-stats"></div>
+          <div id="risk-card-a" class="risk-card"></div>
+        </div>
+        <svg id="live-map-a" class="live-map" viewBox="100 100 200 200"
+             role="img" aria-label="路口 A 即時俯視圖"></svg>
+        <div id="live-sub-a" class="live-sub"></div>
+      </div>
+      <div class="live-node" id="live-node-b">
+        <div class="node-head">
+          <h3>路口 B｜無號誌 T 字路口</h3>
+          <span id="live-conn-b" class="conn"></span>
+        </div>
+        <div class="node-kpis">
+          <div id="live-stats-b" class="live-stats"></div>
+          <div id="risk-card-b" class="risk-card"></div>
+        </div>
+        <svg id="live-map-b" class="live-map" viewBox="100 100 200 200"
+             role="img" aria-label="路口 B 即時俯視圖"></svg>
+        <div id="live-sub-b" class="live-sub"></div>
+      </div>
+      <!-- 協同對照：取代路口 B 的位置（11/28） -->
+      <div id="fd-side" class="fd-side" style="display:none;">
+        <span class="fd-badge">純模型判斷（不含 TTC 規則）</span>
+        <div class="fd-box">
+          <div id="fd-countdown" aria-live="off">—</div>
+          <div id="fd-countdown-sub"></div>
+        </div>
+        <div class="fd-box">
+          <div id="fd-model-now">—</div>
+          <div id="fd-event-info"></div>
+        </div>
+        <div class="fd-box">
+          <p class="fd-table-title">此刻兩台事件車的危險機率</p>
+          <table class="fd-table" id="fd-now-table"></table>
+        </div>
+        <div class="fd-box">
+          <p class="fd-table-title"><span id="fd-sum-title">事件前 3 秒內（判定是否抓到的時段）</span>
+            <button type="button" class="info" aria-controls="fd-sum-info" aria-expanded="false" title="說明">i</button></p>
+          <p id="fd-sum-info" class="info-pop" hidden>
+            「提前警示」＝兩台事件車任一台第一次 ≥ 危險門檻比事件早幾秒；判定時段從事件前 3 秒到事件後 0.5 秒，這段有警示才算抓到。
+            事件時刻＝兩台車 min(TTC, PET) 首次 &lt; 1.5 秒。
+          </p>
+          <table class="fd-table" id="fd-sum-table"></table>
+        </div>
+        <div class="fd-legend">
+          <span><i style="background:var(--safe)"></i>安全</span>
+          <span><i style="background:var(--caution)"></i>注意</span>
+          <span><i style="background:var(--danger)"></i>危險</span>
+          <span><i style="background:none; border:2px solid #ffffff"></i>事件的兩台車（①②）</span>
+        </div>
+      </div>
+      <!-- 單車視角（#24，11/29）：點地圖上的車；Pico 車機示意（筆電 pico/bridge.py 讀 /api/focus）顯示同一台 -->
+      <aside id="focus-panel" class="focus-panel" aria-label="這台車">
+        <div class="fp-head">
+          <h3>這台車</h3>
+          <label class="fp-auto" title="鎖定下一台變成注意／危險的車；目前的車最後一次被警示後至少再跟 3 秒才換">
+            <input type="checkbox" id="focus-auto"> 自動跟隨
+          </label>
+        </div>
+        <span id="focus-auto-badge" class="fp-badge" hidden>自動跟隨中</span>
+        <div class="fp-light-row">
+          <div id="focus-light" class="fp-light" role="img" aria-label="燈號：灰"></div>
+          <div>
+            <div id="focus-level" class="fp-level">—</div>
+            <div id="focus-sub" class="fp-sub">點地圖上的一台車</div>
+          </div>
+        </div>
+        <dl class="fp-facts">
+          <dt>車號</dt><dd id="focus-vid">—</dd>
+          <dt>路口</dt><dd id="focus-node">—</dd>
+          <dt>速度</dt><dd id="focus-speed">—</dd>
+          <dt id="focus-prob-dt">危險機率</dt><dd id="focus-prob">—</dd>
+          <dt>衝突對象</dt><dd id="focus-conflict">—</dd>
+          <dt>判斷依據</dt><dd id="focus-basis">—</dd>
+        </dl>
+        <p class="fp-foot">Pico 車機示意會顯示同一台車</p>
+      </aside>
+    </div>
+    <p id="fd-caption" style="display:none;"></p>
 
-  <div style="display:flex;flex-wrap:wrap;
-              gap:16px;margin-top:16px;">
-    <span style="color:#94a3b8;">
-      &#9679; 尚未判定
-    </span>
-    <span style="color:#22c55e;">
-      &#9679; 安全
-    </span>
-    <span style="color:#facc15;">
-      &#9679; 注意
-    </span>
-    <span style="color:#ef4444;">
-      &#9679; 危險
-    </span>
-  </div>
+    <div class="live-legend" id="live-legend">
+      <span><i style="background:var(--safe)"></i>安全</span>
+      <span><i style="background:var(--caution)"></i>注意</span>
+      <span><i style="background:var(--danger)"></i>危險</span>
+      <span title="連線只在注意／危險時畫；顏色跟等級"><i class="ln" style="border-color:var(--danger)"></i>衝突對象</span>
+      <span id="legend-rule" title="TTC 規則看的同車道前車"><i class="ln" style="border-color:#9aa9ba; border-top-style:dashed"></i>同車道前車（TTC 規則）</span>
+      <span><i style="background:none; border:2px solid #ffffff"></i>選取的車</span>
+      <span id="legend-basis"></span>
+    </div>
 
-  <p class="note">
-    RTT 為 UE 上一筆往返量測值，
-    由下一筆 BSM 夾帶至 MEC。
-    延遲指標為最新紀錄，
-    非歷史中位數。
-  </p>
-
-  <p id="live-map-status"
-     class="note"
-     role="status"
-     aria-live="polite">
-    地圖狀態：等待初始化
-  </p>
-</div>
-
-<p id="local-monitor-freshness" class="note"
-   role="status" aria-live="polite">
-  資料狀態：尚未檢查
-</p>
-<p id="local-monitor-updated" class="note">
-      快照時間：尚未載入
-    </p>
+    <h3 id="live-alerts-title">最近警示（即時）</h3>
+    <div id="live-alerts" class="live-alerts"><p class="note">等待資料</p></div>
   </section>
-  <section id="replay-panel"
-           class="card"
-           style="display:none; margin:24px auto 0; max-width:1352px;">
-    <h2>歷史 UE 紀錄重播</h2>
-    <p class="note">
-      此區顯示歷史 UE 推論紀錄，
-      非 VM 即時資料，
-      也不代表 SUMO 真實模擬時間。
-    </p>
-
-    <div class="grid" style="margin-bottom:0;">
-      <div class="metric">
-        <small>路口 B｜歷史車輛</small>
-        <strong id="replay-vehicle">等待重播</strong>
-        <p id="replay-risk" class="note">
-          風險狀態：尚未載入
-        </p>
-      </div>
-
-      <div class="metric">
-        <small>端到端延遲</small>
-        <strong id="replay-latency">-- ms</strong>
-        <p id="replay-step" class="note">
-          重播進度：0 / 5
-        </p>
-      </div>
+  <!-- 成果展示模式（#22，11/28）：靜態 showcase.json（dashboard/make_showcase.py），不需即時連線 -->
+  <section id="showcase-panel" class="card" style="display:none;">
+    <div class="panel-head">
+      <h2>成果展示｜模型準確度、車數與延遲、MEC vs 公有雲</h2>
+      <button type="button" class="info" aria-controls="showcase-desc" aria-expanded="false" title="說明">i</button>
     </div>
-
-    <div id="replay-controls" style="margin-top:16px; display:flex; gap:12px;">
-      <button type="button" id="replay-play-btn" disabled>
-        播放
-      </button>
-      <button type="button" id="replay-pause-btn" disabled>
-        暫停
-      </button>
-    </div>
-
-    <p id="replay-status"
-       class="note"
-       role="status"
-       aria-live="polite">
-      歷史重播尚未啟動
-    </p>
+    <p id="showcase-desc" class="info-pop" hidden>靜態資料（showcase.json），不需要即時連線。滑鼠移到圖上可看每個點的數值。</p>
+    <div id="showcase-body"><p class="note">載入中…</p></div>
   </section>
-  <main>
-    <section class="grid">
-      <div class="card">
-        <h2>路口 A｜號誌十字路口</h2>
-        <p>主要觀察：追撞風險</p>
-        <div class="road">
-          <div class="horizontal"></div>
-          <div class="vertical"></div>
-          <div class="junction-label">路口示意圖</div>
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <small>AI 風險預測</small>
-            <strong id="a-risk">等待資料</strong>
-          </div>
-          <div class="metric">
-            <small>衝突車輛</small>
-            <strong id="a-conflict">—</strong>
-          </div>
-        </div>
-      </div>
+  <div id="sc-tip" role="tooltip"></div>
+  <footer>車流為 SUMO 模擬資料，經 free5GC＋UERANSIM 的 5G 核網送到 MEC 推論；非實際道路資料。</footer>
 
-      <div class="card">
-        <h2>路口 B｜無號誌 T 字路口</h2>
-
-<div class="metric" style="margin: 12px 0;">
-  <small>路口 B｜選取的歷史告警車輛</small>
-  <strong id="intersection-b-vehicle">
-    尚未選擇車輛
-  </strong>
-  <p class="note" id="intersection-b-direction">
-    點選下方告警紀錄後顯示方向資訊。
-  </p>
-</div>
-
-
-<div class="metric" style="margin: 12px 0;">
-  <small>歷史告警車輛｜來源方向示意</small>
-
-  <div id="b-direction-indicator"
-       style="font-size: 24px; font-weight: bold;
-              text-align: center; padding: 16px;">
-    尚未選擇方向
-  </div>
-
-  <p class="note">
-    方向依 SUMO 車輛 ID 解析。
-  </p>
-</div>
-
-        <p>主要觀察：側向衝突風險</p>
-        <div class="road">
-          <div class="horizontal"></div>
-          <div class="vertical" style="height: 115px; top: 115px;"></div>
-          <div class="junction-label">路口示意圖</div>
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <small>AI 風險預測</small>
-            <strong id="b-risk">等待資料</strong>
-          </div>
-          <div class="metric">
-            <small>衝突車輛</small>
-            <strong id="b-conflict">—</strong>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <h2>5G + MEC 延遲監控</h2>
-        <div class="metrics">
-          <div class="metric">
-            <small>端到端延遲（中位數）</small>
-            <strong id="latency-total">— ms</strong>
-          </div>
-          <div class="metric">
-            <small>MEC 推論延遲（中位數）</small>
-            <strong id="latency-infer">— ms</strong>
-          </div>
-        </div>
-        <p class="note">
-          待串接 UE 紀錄中的 t_total_ms、
-          t3_inference_ms 等實際量測值。
-        </p>
-      </div>
-
-      <div class="card">
-        <h2>AI 風險告警</h2>
-
-<div class="metrics" style="margin-bottom: 16px;">
-  <div class="metric" style="border-left: 4px solid #facc15;">
-    <small>第一階段｜注意</small>
-    <strong id="caution-count" class="risk-caution">等待資料</strong>
-  </div>
-  <div class="metric" style="border-left: 4px solid #f87171;">
-    <small>第二階段｜危險</small>
-    <strong id="danger-count" class="risk-danger">等待資料</strong>
-  </div>
-</div>
-
-        <div class="metrics">
-          <div class="metric">
-            <small>安全</small>
-            <strong id="safe-count">—</strong>
-          </div>
-          <div class="metric">
-            <small>注意／危險</small>
-            <strong id="alert-summary">—</strong>
-          </div>
-        </div>
-        <p class="note">
-          待串接 MEC 回傳的 risk_pred，
-          並顯示告警車輛與風險等級。
-        </p>
-      </div>
-    </section>
-
-<section class="card wide">
-  <h2>歷史 AI 告警車輛清單</h2>
-
-<div class="metric" id="selected-alert"
-     style="margin-bottom: 16px; border-left: 4px solid #f87171;">
-  <small>告警車輛焦點</small>
-  <strong id="selected-vehicle">尚未選擇車輛</strong>
-  <p class="note" id="selected-detail">
-    點選下方告警紀錄，即可查看車輛來源方向與 AI 風險等級。
-  </p>
-</div>
-
-  <p class="note">
-    UE 經 5G 送出 BSM 後，MEC 回傳「注意」或「危險」的紀錄。
-  </p>
-  <div id="alert-list">
-    <p>等待歷史告警資料...</p>
-  </div>
-</section>
-
-    <section class="card wide" id="federation-control-panel">
-  <h2>B 路口｜協同訓練控制</h2>
-
-  <p class="note" id="federation-source">
-    等待初始化
-  </p>
-
-  <div class="metrics">
-    <div class="metric">
-      <small>目前模型</small>
-      <strong id="federation-model-name">
-        尚未確認
-      </strong>
-    </div>
-
-    <div class="metric">
-      <small>model_weights</small>
-      <strong id="federation-weights">&mdash;</strong>
-    </div>
-
-    <div class="metric">
-      <small>警示門檻（機率）</small>
-      <strong id="federation-threshold">&mdash;</strong>
-    </div>
-
-    <div class="metric">
-      <small>模型就緒狀態</small>
-      <strong id="federation-ready">&mdash;</strong>
-    </div>
-  </div>
-
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-    <button type="button" id="federation-round0" disabled>
-      單獨訓練 Round 0
-    </button>
-
-    <button type="button" id="federation-round5" disabled>
-      協同訓練 Round 5
-    </button>
-
-    <button type="button" id="federation-refresh" disabled>
-      重新查詢模型
-    </button>
-  </div>
-
-  <p id="federation-operation-status"
-     role="status"
-     aria-live="polite"
-     style="margin-top:14px;color:#94a3b8;">
-    等待查詢模型狀態
-  </p>
-
-  <p class="note">
-    正式展示測試結束後，
-    務必切回 Round 5。
-  </p>
-</section>
-
-<section class="card wide">
-      <h2>聯邦蒸餾模型比較</h2>
-      <div class="metrics">
-        <div class="metric">
-          <small>Round 0｜單獨訓練｜路口 B 強烈警報召回</small>
-          <strong>73.1%</strong>
-        </div>
-        <div class="metric">
-          <small>Round 5｜協同訓練 5 輪｜路口 B 強烈警報召回</small>
-          <strong class="risk-safe">83.8%</strong>
-        </div>
-      </div>
-      <p class="note">
-        路口 B 的 6 段獨立車流（1,017 件危險事件）；同時注意等級每次通過的誤報從 0.68 降到 0.40 次。
-        路口 A（336 件）注意召回 96.4% → 97.9%。115/11/04 新環境實測，見交接文件第 7 章。
-      </p>
-    </section>
-  </main>
-
-<script src="./live_map.js"></script>
 <script>
-async function loadDashboardData() {
-  try {
-    const response = await fetch("./data.json", { cache: "no-store" });
+// ===== 即時（MEC）模式：讀匯聚服務 /api/live，畫路口俯視圖（U5，11/25）=====
+const LIVE_POLL_MS = 500;      // 跟匯聚服務輪詢 MEC 的間隔相同
+const LIVE_STALE_S = 3;        // 匯聚服務超過幾秒沒成功拉到 MEC 就標示斷線
+const E2E_STALE_S = 5;         // sender 超過幾秒沒回報端到端延遲就顯示「未回報」（#5）
+const E2E_TITLE = "UE 經 5G 到 MEC 再回來的來回時間，VM2 自己計時；最近 1000 筆";
+const LIVE_VIEW = { x0: 100, y0: 100, size: 200 };   // SUMO 座標 100–300 m＝路口中心 ±100 m
+// 三色全頁統一（同 CSS 的 --safe／--caution／--danger）；-1＝沒有選車／模型還沒輸出（灰）
+const LIVE_LEVEL_COLOR = { 0: "#4ADE80", 1: "#FACC15", 2: "#F87171" };
+const LIVE_LEVEL_NAME = { 0: "安全", 1: "注意", 2: "危險" };
 
+// ===== 判斷依據（#4a，11/28）=====
+// model＝AI 模型（預設，規格設計：等級只看 risk_pred，-1 當 0）；
+// max＝AI＋TTC 規則（11/24 匯聚服務原本的做法：模型與規則取高者，畫規則的同車道前車虛線）。
+// 協同對照本來就是純模型，不受這個切換影響。
+const RISK_BASIS_KEY = "v2xRiskBasis";
+const RISK_BASIS_TEXT = {
+  model: { card: "累計告警", short: "AI 模型", legend: "純模型判斷（TTC 規則僅作對照）",
+           note: "AI 模型：地圖顏色、警示表、累計告警、這台車都只看模型的 risk_pred；TTC 規則是對照組，" +
+                 "滑鼠移到車上仍列出規則的結果。" },
+  max: { card: "累計告警（AI＋TTC 規則）", short: "AI＋TTC 規則", legend: "AI＋TTC 規則（兩者取較高等級）",
+         note: "AI＋TTC 規則：模型與 TTC 規則取較高等級；虛線＝規則看的同車道前車。" }
+};
+let riskBasis = "model";
+try {
+  if (localStorage.getItem(RISK_BASIS_KEY) === "max") riskBasis = "max";
+} catch (error) { /* 不能用 localStorage 就用預設 */ }
+
+const levelModel = v => Math.max(v.risk_pred ?? 0, 0);
+const levelMax = v => Math.max(v.risk_pred ?? 0, v.risk_rule ?? 0, 0);   // 同 server.py _level
+
+// 依目前判斷依據回傳等級（即時資料有 server 算好的 level_model／level_max，沒有就自己算）
+function basisLevel(v) {
+  return riskBasis === "model" ? (v.level_model ?? levelModel(v)) : (v.level_max ?? levelMax(v));
+}
+
+// 路口幾何：取自 sumo/intersection_{a,b}/*.net.xml（中心 200,200；SUMO y 往北為正）
+// roads／junction 為矩形 [x1, y1, x2, y2]；線段為 [[x1, y1], [x2, y2]]
+const LIVE_GEOMETRY = {
+  A: {   // 號誌十字路口：每方向 2 線道、車道寬 3.2 m、停止線離中心 10.4 m
+    roads: [[0, 193.6, 400, 206.4], [193.6, 0, 206.4, 400]],
+    junction: [189.6, 189.6, 210.4, 210.4],
+    center: [
+      [[0, 200], [189.6, 200]], [[210.4, 200], [400, 200]],
+      [[200, 0], [200, 189.6]], [[200, 210.4], [200, 400]]
+    ],
+    dividers: [
+      [[0, 196.8], [189.6, 196.8]], [[0, 203.2], [189.6, 203.2]],
+      [[210.4, 196.8], [400, 196.8]], [[210.4, 203.2], [400, 203.2]],
+      [[196.8, 0], [196.8, 189.6]], [[203.2, 0], [203.2, 189.6]],
+      [[196.8, 210.4], [196.8, 400]], [[203.2, 210.4], [203.2, 400]]
+    ],
+    stops: [   // W2C、E2C、S2C、N2C 的停止線
+      [[189.6, 193.6], [189.6, 200]], [[210.4, 200], [210.4, 206.4]],
+      [[200, 189.6], [206.4, 189.6]], [[193.6, 210.4], [200, 210.4]]
+    ]
+  },
+  B: {   // 無號誌 T 字路口（沒有北側）：每方向 1 線道、車道寬 3.5 m
+    roads: [[0, 196.5, 400, 203.5], [196.5, 0, 203.5, 200]],
+    junction: [192.5, 192.5, 207.5, 203.5],
+    center: [
+      [[0, 200], [192.5, 200]], [[207.5, 200], [400, 200]],
+      [[200, 0], [200, 192.5]]
+    ],
+    dividers: [],
+    stops: []
+  }
+};
+
+const LIVE_SVG_NS = "http://www.w3.org/2000/svg";
+const liveLayers = {};          // 路口 → 每次更新要清掉重畫的 <g>
+let livePollTimer = null;
+let livePollBusy = false;
+let dashboardMode = null;       // 目前模式；即時輪詢的回應晚到時用來判斷要不要畫（開頁時 setDashboardMode("live")）
+
+function liveSvg(tag, attrs, parent) {
+  const element = document.createElementNS(LIVE_SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    element.setAttribute(key, value);
+  }
+  if (parent) parent.appendChild(element);
+  return element;
+}
+
+// SUMO 的 y 往北（上）為正，SVG 的 y 往下為正
+const liveY = y => 400 - y;
+
+function liveSegment([[x1, y1], [x2, y2]], attrs, parent) {
+  return liveSvg("line",
+    { x1, y1: liveY(y1), x2, y2: liveY(y2), ...attrs }, parent);
+}
+
+function drawLiveStatic(node) {
+  const geo = LIVE_GEOMETRY[node];
+  const svg = document.getElementById("live-map-" + node.toLowerCase());
+  svg.replaceChildren();
+
+  for (const [x1, y1, x2, y2] of [...geo.roads, geo.junction]) {
+    liveSvg("rect", {
+      x: x1, y: liveY(y2), width: x2 - x1, height: y2 - y1, fill: "#394b61"
+    }, svg);
+  }
+  for (const seg of geo.dividers) {
+    liveSegment(seg, {
+      stroke: "#9aa9ba", "stroke-width": 0.25, "stroke-dasharray": "3 3"
+    }, svg);
+  }
+  for (const seg of geo.center) {
+    liveSegment(seg, { stroke: "#e2c25a", "stroke-width": 0.35 }, svg);
+  }
+  for (const seg of geo.stops) {
+    liveSegment(seg, { stroke: "#e5edf7", "stroke-width": 0.6 }, svg);
+  }
+
+  const layer = liveSvg("g", {}, svg);
+  liveLayers[node] = layer;
+  return layer;
+}
+
+function liveInView(v) {
+  return v.x >= LIVE_VIEW.x0 && v.x <= LIVE_VIEW.x0 + LIVE_VIEW.size &&
+         v.y >= LIVE_VIEW.y0 && v.y <= LIVE_VIEW.y0 + LIVE_VIEW.size;
+}
+
+function liveFixed(value, digits, unit) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value.toFixed(digits) + unit
+    : "—";
+}
+
+// 無衝突對象：features.py 在 100 m 內找不到撞得到的車時，conflict_with 為空、rel_dist 填上限 100。
+// 這時的 100 不是「100 m 外有車」，而是模型只依自車狀態判斷（使用者 11/26 決定選 C）。
+const LIVE_NO_CONFLICT_TEXT = "無（依自車狀態判斷）";
+
+function liveNoConflict(x) {
+  const none = x.conflict_with == null || x.conflict_with === "";
+  return none && typeof x.rel_dist === "number" && x.rel_dist >= 100;
+}
+
+// 回傳 [衝突對象, 距離] 兩欄要顯示的文字
+function liveConflictText(x) {
+  if (liveNoConflict(x)) return [LIVE_NO_CONFLICT_TEXT, "—"];
+  return [x.conflict_with ?? "—", liveFixed(x.rel_dist, 1, " m")];
+}
+
+function renderLiveMap(node, vehicles) {
+  const layer = liveLayers[node] ?? drawLiveStatic(node);
+  layer.replaceChildren();
+
+  const placed = vehicles.filter(v =>
+    typeof v.x === "number" && typeof v.y === "number");
+  const byId = new Map(placed.map(v => [String(v.vehicle_id), v]));
+  const isFocus = v => focus.vid !== null && focus.node === node && String(v.vehicle_id) === focus.vid;
+
+  // 先畫連線，車子蓋在線上面
+  const lines = liveSvg("g", {}, layer);
+  const cars = liveSvg("g", {}, layer);
+  const labels = liveSvg("g", {}, layer);
+
+  for (const v of placed) {
+    if (!(v.level >= 1)) continue;
+    // 純模型：不畫 TTC 規則的同車道前車虛線（協同對照的 rule_target 一律是 null）
+    const ahead = v.rule_target == null || riskBasis === "model" ? null : byId.get(String(v.rule_target));
+    if (ahead) {
+      liveSegment([[v.x, v.y], [ahead.x, ahead.y]], {
+        stroke: "#9aa9ba", "stroke-width": 0.6, "stroke-dasharray": "1.5 1"
+      }, lines);
+    }
+    const other = v.conflict_with == null ? null : byId.get(String(v.conflict_with));
+    if (other) {
+      liveSegment([[v.x, v.y], [other.x, other.y]], {
+        stroke: LIVE_LEVEL_COLOR[v.level], "stroke-width": v.level === 2 ? 1.0 : 0.8
+      }, lines);
+    }
+  }
+
+  // 等級高的最後畫，才不會被安全的車蓋住；協同對照的事件車（highlight）、選取的車畫在最上面
+  const order = v => (v.level ?? 0) + (v.highlight ? 10 : 0) + (isFocus(v) ? 20 : 0);
+  for (const v of [...placed].sort((a, b) => order(a) - order(b))) {
+    const color = LIVE_LEVEL_COLOR[v.level] ?? "#cbd5e1";
+    const sx = v.x;
+    const sy = liveY(v.y);
+    const selected = isFocus(v);
+
+    if (v.level === 2) {
+      liveSvg("circle", {
+        cx: sx, cy: sy, r: 4.5, fill: "none", stroke: color,
+        "stroke-width": 0.6, class: "live-halo"
+      }, cars);
+    }
+
+    // SUMO 的 (x, y) 是車頭位置，heading 從正北順時針算；車身往後畫 4.5 m
+    const car = liveSvg("g", {
+      transform: `translate(${sx} ${sy}) rotate(${Number(v.heading) || 0})`,
+      "data-vid": String(v.vehicle_id)
+    }, cars);
+    // 點擊範圍比車身大（車身在 1920 寬的畫面上只有幾個像素）
+    liveSvg("circle", { cx: 0, cy: 2.25, r: 3, fill: "transparent" }, car);
+    if (v.highlight) {   // 協同對照：事件的兩台車加白色粗外框
+      liveSvg("rect", {
+        x: -1.7, y: -0.8, width: 3.4, height: 6.1, rx: 0.9,
+        fill: "none", stroke: "#ffffff", "stroke-width": 0.7
+      }, car);
+    }
+    if (selected) {      // 單車視角：選取的車加白框（比事件車的框再大一圈）
+      liveSvg("rect", {
+        x: -2.4, y: -1.5, width: 4.8, height: 7.5, rx: 1.2,
+        fill: "none", stroke: "#ffffff", "stroke-width": 0.8
+      }, car);
+    }
+    liveSvg("rect", {
+      x: -0.9, y: 0, width: 1.8, height: 4.5, rx: 0.4,
+      fill: color, stroke: "#0b1220", "stroke-width": 0.3
+    }, car);
+
+    const title = liveSvg("title", {}, car);
+    const [conflictText, distText] = liveConflictText(v);
+    if (typeof v.title === "string") title.textContent = v.title; else title.textContent =
+      `${v.vehicle_id}｜${LIVE_LEVEL_NAME[v.level] ?? "未知"}` +
+      `（模型 ${v.risk_pred ?? "—"}／規則 ${v.risk_rule ?? "—"}）\n` +
+      `速度 ${liveFixed(v.speed * 3.6, 1, " km/h")}｜車道 ${v.lane_id ?? "—"}\n` +
+      `TTC ${liveFixed(v.ttc_now, 2, " s")}｜距離 ${distText}\n` +
+      `衝突對象 ${conflictText}｜前車 ${v.rule_target ?? "—"}`;
+
+    if (v.level >= 1 || v.highlight || selected) {
+      const big = v.highlight || selected;
+      const text = liveSvg("text", {
+        x: sx + 3, y: sy - 3, "font-size": big ? 5 : 4.5, fill: big ? "#ffffff" : color,
+        stroke: "#0b1220", "stroke-width": 0.8, "paint-order": "stroke",
+        "font-weight": "bold", "pointer-events": "none"
+      }, labels);
+      // 協同對照的事件車標 ①②；選取的車標車號
+      text.textContent = selected && !v.label ? String(v.vehicle_id) : (v.label ?? v.vehicle_id);
+    }
+  }
+
+  if (placed.length === 0) {
+    const text = liveSvg("text", {
+      x: 255, y: 150, "font-size": 7, fill: "#93A7C2", "text-anchor": "middle"   // 右上空地，不壓到道路
+    }, labels);
+    text.textContent = "目前沒有車輛";
+  }
+
+  return placed.filter(v => !liveInView(v)).length;
+}
+
+// 一個重點數字：[標題, 數字, 單位, 副標, 樣式, 滑鼠提示]
+function liveKpi([label, value, unit, sub, cls, title]) {
+  const box = document.createElement("div");
+  box.className = "kpi" + (cls ? " " + cls : "");
+  if (title) box.title = title;
+  const small = document.createElement("small");
+  small.textContent = label;
+  const strong = document.createElement("strong");
+  strong.textContent = value;
+  if (unit) {
+    const u = document.createElement("span");
+    u.className = "u";
+    u.textContent = unit;
+    strong.appendChild(u);
+  }
+  box.append(small, strong);
+  if (sub) {
+    const em = document.createElement("em");
+    em.textContent = sub;
+    box.appendChild(em);
+  }
+  return box;
+}
+
+const liveNum = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(d) : "—");
+
+function renderLiveStats(node, info, offMap) {
+  const id = node.toLowerCase();
+  const box = document.getElementById("live-stats-" + id);
+  const conn = document.getElementById("live-conn-" + id);
+  const sub = document.getElementById("live-sub-" + id);
+  const kpis = [];
+  const minor = [];     // [文字, 是否標紅, 滑鼠提示]
+  const stale = !info || !info.ok ||
+    !(typeof info.last_ok_age_s === "number" && info.last_ok_age_s <= LIVE_STALE_S);
+  const cars = info ? `${info.vehicles}` : "—";
+  const carsSub = offMap ? `畫面外 ${offMap}` : "";
+
+  if (info && info.playback) {
+    // 歷史回放：資料來自檔案，不顯示「MEC 連線正常」，避免誤以為現在連線中
+    conn.textContent = info.ended ? "回放（非即時）｜錄製已結束" : "回放（非即時）";
+    conn.className = "conn pb";
+    kpis.push(["端到端", "—", "", "錄製資料無", "muted", "錄製檔只有 MEC 端的紀錄，沒有 UE 量的端到端延遲"]);
+    kpis.push(["MEC 處理", liveNum(info.median_mec_ms, 2), "ms", "", "", "錄製當時 MEC 內部特徵＋推論 T2+T3（最近 1000 筆中位數）"]);
+    kpis.push(["車輛", cars, "台", carsSub]);
+    minor.push([`錄製時每秒 ${info.rate_hz ?? "—"} 筆`]);
+    minor.push([`推論 ${liveFixed(info.median_t3_ms, 3, " ms")}`]);
+    minor.push([`模型 round ${info.model_round ?? "—"}`]);
+  } else if (!info) {
+    conn.textContent = "沒有這個路口的資料";
+    conn.className = "conn bad";
+  } else {
+    conn.textContent = stale ? "MEC 斷線" : "MEC 連線正常";
+    conn.className = "conn " + (stale ? "bad" : "ok");
+    conn.title = stale && info.error ? info.error : "";
+    // 端到端（#5）：sender 每秒回報；超過 E2E_STALE_S 秒沒回報就不顯示舊數字
+    const e2eFresh = typeof info.e2e_age_s === "number" && info.e2e_age_s <= E2E_STALE_S &&
+      typeof info.median_e2e_ms === "number";
+    kpis.push(e2eFresh
+      ? ["端到端", info.median_e2e_ms.toFixed(2), "ms", `p95 ${liveFixed(info.p95_e2e_ms, 1, " ms")}`, "hero", E2E_TITLE]
+      : ["端到端", "—", "", "未回報", "muted",
+         E2E_TITLE + "（超過 " + E2E_STALE_S + " 秒沒收到 VM2 sender 的回報）"]);
+    kpis.push(["MEC 處理", liveNum(info.median_mec_ms, 2), "ms", "",
+               "", "MEC 內部特徵＋推論 T2+T3 中位數（最近 1000 筆）；不含網路"]);
+    kpis.push(["車輛", cars, "台", carsSub]);
+    if (stale && info.error) minor.push([info.error.slice(0, 80), true]);
+    minor.push([`每秒 ${info.rate_hz} 筆`]);
+    minor.push([`推論 ${liveFixed(info.median_t3_ms, 3, " ms")}`, false, "模型推論 T3 中位數"]);
+    minor.push([`漏 ${info.gap_total} 筆`, info.gap_total > 0, "匯聚服務輪詢時 MEC 緩衝已擠掉的筆數"]);
+    if (info.restarts) minor.push([`MEC 重啟 ${info.restarts} 次`, true]);
+    minor.push([`模型 round ${info.model_round ?? "—"}`]);
+  }
+
+  box.replaceChildren(...kpis.map(liveKpi));
+  sub.replaceChildren(...minor.map(([text, bad, title]) => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    if (bad) span.className = "bad";
+    if (title) span.title = title;
+    return span;
+  }));
+}
+
+function renderLiveAlerts(alerts, emptyText) {
+  const box = document.getElementById("live-alerts");
+
+  if (!alerts || alerts.length === 0) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = emptyText ?? "這次啟動 sender 以來還沒有注意或危險事件";
+    box.replaceChildren(p);
+    return;
+  }
+
+  const table = document.createElement("table");
+  const head = table.insertRow();
+  for (const label of
+    ["時間", "路口", "車輛", "等級", "衝突對象", "前車", "TTC", "距離", "推論"]) {
+    const th = document.createElement("th");
+    th.textContent = label;
+    head.appendChild(th);
+  }
+
+  for (const a of alerts.slice(0, 30)) {
+    const row = table.insertRow();
+    const [conflictText, distText] = liveConflictText(a);
+    const cells = [
+      (typeof a.ts === "number"
+        ? new Date(a.ts * 1000).toLocaleTimeString("zh-TW", { hour12: false })
+        : "—") + (typeof a.t === "number" ? `（回放 ${a.t.toFixed(1)} s）` : ""),
+      a.node,
+      a.vehicle_id ?? "—",
+      LIVE_LEVEL_NAME[a.level] ?? "未知",
+      conflictText,
+      a.rule_target ?? "—",
+      liveFixed(a.ttc_now, 2, " s"),
+      distText,
+      liveFixed(a.t3_infer_ms, 3, " ms")
+    ];
+    cells.forEach((value, index) => {
+      const td = row.insertCell();
+      td.textContent = value;
+      if (index === 3) {
+        td.style.color = LIVE_LEVEL_COLOR[a.level] ?? "";
+        td.style.fontWeight = "bold";
+      }
+    });
+  }
+
+  box.replaceChildren(table);
+}
+
+// 「累計告警」（#4a）：累計告警次數（目前那份警示清單）＋此刻車數；counts＝{caution, danger}
+function renderRiskCard(node, counts, vehicles, sourceText) {
+  const box = document.getElementById("risk-card-" + node.toLowerCase());
+  const now = [0, 0, 0];
+  for (const v of vehicles) now[v.level >= 2 ? 2 : v.level === 1 ? 1 : 0] += 1;
+  const num = n => (typeof n === "number" ? n.toLocaleString() : "—");
+
+  box.title = sourceText;
+  const h4 = document.createElement("h4");
+  h4.textContent = RISK_BASIS_TEXT[riskBasis].card;
+  const row = document.createElement("div");
+  row.className = "rc-row";
+  for (const [label, n, color] of [["注意", counts?.caution, LIVE_LEVEL_COLOR[1]],
+                                   ["危險", counts?.danger, LIVE_LEVEL_COLOR[2]]]) {
+    const m = document.createElement("div");
+    m.className = "rc-m";
+    const strong = document.createElement("strong");
+    strong.style.color = color;
+    strong.textContent = num(n);
+    const small = document.createElement("small");
+    small.textContent = label;
+    m.append(strong, small);
+    row.appendChild(m);
+  }
+  const nowLine = document.createElement("div");
+  nowLine.className = "rc-now";
+  nowLine.append("此刻 ");
+  [0, 1, 2].forEach((lv, i) => {
+    const b = document.createElement("b");
+    b.style.color = LIVE_LEVEL_COLOR[lv];
+    b.textContent = `${LIVE_LEVEL_NAME[lv]} ${now[lv]}`;
+    nowLine.append(...(i ? ["・"] : []), b);
+  });
+  box.replaceChildren(h4, row, nowLine);
+}
+
+function renderBasisControls() {
+  for (const button of document.querySelectorAll("#basis-controls button[data-basis]")) {
+    const active = button.dataset.basis === riskBasis;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  document.getElementById("basis-note").textContent = RISK_BASIS_TEXT[riskBasis].note;
+  document.getElementById("legend-rule").style.display = riskBasis === "model" ? "none" : "";
+  document.getElementById("legend-basis").textContent = RISK_BASIS_TEXT[riskBasis].legend;
+  const title = document.getElementById("live-alerts-title");
+  title.textContent = (title.dataset.base || "最近警示") +
+    (riskBasis === "model" ? "｜純模型" : "｜AI＋TTC 規則");
+}
+
+function setRiskBasis(basis) {
+  if (!RISK_BASIS_TEXT[basis] || basis === riskBasis) return;
+  riskBasis = basis;
+  try { localStorage.setItem(RISK_BASIS_KEY, basis); } catch (error) { /* 忽略 */ }
+  renderBasisControls();
+  if (dashboardMode === "live" && lastLiveData) renderLive(lastLiveData);
+  if (dashboardMode === "playback") renderPlayback(true);
+}
+
+let lastLiveData = null;          // 切換判斷依據時不用等下一次輪詢就能重畫
+
+function renderLive(data) {
+  lastLiveData = data;
+  const vehicles = (Array.isArray(data.vehicles) ? data.vehicles : [])
+    .map(v => ({ ...v, level: basisLevel(v), danger_p: Array.isArray(v.probs) ? v.probs[2] : null }));
+
+  focusUpdate(vehicles, "live");                 // 先決定選哪台（自動跟隨），地圖才畫得出白框
+  for (const node of ["A", "B"]) {
+    const mine = vehicles.filter(v => v.node === node);
+    const offMap = renderLiveMap(node, mine);
+    renderLiveStats(node, data.nodes?.[node], offMap);
+    renderRiskCard(node, data.nodes?.[node]?.alert_counts?.[riskBasis], mine,
+                   "累計＝這次啟動 sender 以來（按「▶ 現場 SUMO」會歸零）；此刻＝畫面上這一刻的車");
+  }
+
+  // 舊版匯聚服務只有 alerts（＝max）
+  renderLiveAlerts(data["alerts_" + riskBasis] ?? (riskBasis === "max" ? data.alerts : []),
+                   data["alerts_" + riskBasis] || riskBasis === "max"
+                     ? undefined : "匯聚服務是舊版，沒有純模型警示清單");
+
+  const status = document.getElementById("live-status");
+  const updated = Date.parse(data.updated_at);
+  status.textContent = "更新 " +
+    (Number.isFinite(updated)
+      ? new Date(updated).toLocaleTimeString("zh-TW", { hour12: false })
+      : "—");
+  status.title = `匯聚服務每 ${data.poll_interval_s} 秒輪詢 MEC`;
+  status.style.color = "";
+}
+
+async function pollLiveOnce() {
+  if (livePollBusy) return;
+  livePollBusy = true;
+
+  try {
+    const response = await fetch("./api/live", { cache: "no-store" });
     if (!response.ok) {
       throw new Error("HTTP " + response.status);
     }
-
     const data = await response.json();
-    const A = data.intersections.A;
-    const B = data.intersections.B;
-
-    const riskName = ["安全", "注意", "危險"];
-
-    const riskText = (node) => {
-      if (node.risk.danger > 0 || node.risk.caution > 0) {
-        return `注意 ${node.risk.caution}｜危險 ${node.risk.danger}`;
-      }
-      return `安全 ${node.risk.safe} 筆`;
-    };
-
-    const median = (a, b) => {
-      const fmt = v => typeof v === "number" ? v.toFixed(2) + " ms" : "無資料";
-      return `A ${fmt(a)}｜B ${fmt(b)}`;
-    };
-
-    const headerStatus = document.querySelector("header .status");
-
-    headerStatus.textContent = "資料來源：歷史 UE 測試紀錄（非即時）";
-
-    // 路口 A／B：以 id 取元素（不可依卡片內第幾格，版面一調整就會錯位）
-    const riskA = document.getElementById("a-risk");
-    const riskB = document.getElementById("b-risk");
-    riskA.textContent = riskText(A);
-    riskB.textContent = riskText(B);
-    document.getElementById("a-conflict").textContent = "未提供衝突對象";
-    document.getElementById("b-conflict").textContent = "未提供衝突對象";
-
-
-    // 根據歷史紀錄中的最高風險等級設定顏色
-    function setRiskColor(element, node) {
-      element.classList.remove(
-        "risk-safe",
-        "risk-caution",
-        "risk-danger"
-      );
-
-      if (node.risk.danger > 0) {
-        element.classList.add("risk-danger");
-      } else if (node.risk.caution > 0) {
-        element.classList.add("risk-caution");
-      } else {
-        element.classList.add("risk-safe");
-      }
-    }
-
-    setRiskColor(riskA, A);
-    setRiskColor(riskB, B);
-
-    // 5G MEC 延遲：依序顯示 A / B
-    const latencyTotal = document.getElementById("latency-total");
-    latencyTotal.textContent = median(A.median_total_ms, B.median_total_ms);
-    document.getElementById("latency-infer").textContent =
-      median(A.median_inference_ms, B.median_inference_ms);
-
-    // AI 風險告警
-    
-    // AI 風險告警：更新原本的統計區塊
-    document.getElementById("safe-count").textContent =
-      (A.risk.safe + B.risk.safe).toLocaleString() + " 筆";
-
-    document.getElementById("alert-summary").textContent =
-      `注意 ${A.risk.caution + B.risk.caution} / ` +
-      `危險 ${A.risk.danger + B.risk.danger}`;
-
-
-    // 依照 SUMO 車輛 ID 命名規則解析行駛方向
-    function getVehicleDirection(vehicleId) {
-      if (typeof vehicleId !== "string") {
-        return "未提供";
-      }
-
-      const match = vehicleId.match(
-        /^([NSEW])_(left|right|straight)\./
-      );
-
-      if (!match) {
-        return "未知方向";
-      }
-
-      const directions = {
-        N: "北側",
-        S: "南側",
-        E: "東側",
-        W: "西側"
-      };
-
-      const movements = {
-        left: "左轉",
-        right: "右轉",
-        straight: "直行"
-      };
-
-      return directions[match[1]] + "來源・" +
-             movements[match[2]];
-    }
-
-
-    // 歷史 AI 告警車輛清單
-    const alertList = document.getElementById("alert-list");
-
-    const allAlerts = [
-      ...A.alerts.map(a => ({ ...a, node: "A" })),
-      ...B.alerts.map(a => ({ ...a, node: "B" }))
-    ];
-
-    // 危險優先，再依注意等級排列
-    allAlerts.sort((a, b) => b.risk - a.risk);
-
-    const formatMs = value =>
-      typeof value === "number" && Number.isFinite(value)
-        ? value.toFixed(3) + " ms"
-        : "未提供";
-
-    const formatTTC = value =>
-      typeof value === "number" && Number.isFinite(value)
-        ? value.toFixed(2) + " s"
-        : "未提供";
-
-    if (allAlerts.length === 0) {
-      alertList.textContent = "目前歷史紀錄沒有注意或危險事件";
-    } else {
-      const table = document.createElement("table");
-      table.style.width = "100%";
-      table.style.borderCollapse = "collapse";
-
-      const header = document.createElement("tr");
-
-      ["路口", "車輛 ID", "行駛方向", "AI 風險", "TTC", "端到端延遲"]
-        .forEach(label => {
-          const th = document.createElement("th");
-          th.textContent = label;
-          th.style.padding = "12px";
-          th.style.textAlign = "left";
-          th.style.borderBottom = "1px solid #30435d";
-          header.appendChild(th);
-        });
-
-      table.appendChild(header);
-
-      allAlerts.forEach(alert => {
-        const tr = document.createElement("tr");
-
-
-        // 點選歷史告警車輛，更新焦點資訊
-        tr.style.cursor = "pointer";
-
-        tr.addEventListener("click", () => {
-          const vehicleId = alert.vehicle_id ?? "未提供";
-          const direction = getVehicleDirection(alert.vehicle_id);
-          const riskLabel = alert.risk === 2 ? "危險" : "注意";
-
-          document.getElementById("selected-vehicle").textContent =
-            vehicleId;
-
-          document.getElementById("selected-detail").textContent =
-            `路口 ${alert.node}｜${direction}｜` +
-            `AI 風險：${riskLabel}（Risk ${alert.risk}）｜` +
-            `TTC：${formatTTC(alert.ttc_now)}｜` +
-            `端到端延遲：${formatMs(alert.t_total_ms)}`;
-
-          const selectedBox = document.getElementById("selected-alert");
-          selectedBox.style.borderLeftColor =
-            alert.risk === 2 ? "#f87171" : "#facc15";
-
-          // 同步更新路口 B 的歷史告警車輛資訊
-          const bVehicle = document.getElementById(
-            "intersection-b-vehicle"
-          );
-          const bDirection = document.getElementById(
-            "intersection-b-direction"
-          );
-
-
-          // 歷史車輛來源方向（非即時位置）
-          const directionIndicator = document.getElementById(
-            "b-direction-indicator"
-          );
-
-          const sourceDirection = {
-            N: "↓ 北側來源",
-            S: "↑ 南側來源",
-            E: "← 東側來源",
-            W: "→ 西側來源"
-          };
-
-          const directionMatch =
-            typeof alert.vehicle_id === "string"
-              ? alert.vehicle_id.match(/^([NSEW])_/)
-              : null;
-
-          if (alert.node === "B") {
-
-            directionIndicator.textContent = directionMatch
-              ? sourceDirection[directionMatch[1]]
-              : "未知來源方向";
-
-            directionIndicator.style.color =
-              alert.risk === 2 ? "#f87171" : "#facc15";
-
-            bVehicle.textContent =
-              `${vehicleId}｜${riskLabel}`;
-
-            bDirection.textContent =
-              `${direction}｜歷史 AI 告警（非即時位置）`;
-
-            
-bVehicle.style.setProperty(
-  "color",
-  alert.risk === 2 ? "#f87171" : "#facc15",
-  "important"
-);
-
-          } else {
-
-            directionIndicator.textContent = "尚未選擇路口 B 車輛";
-            directionIndicator.style.color = "";
-
-            bVehicle.textContent = "尚未選擇路口 B 車輛";
-            bDirection.textContent =
-              "目前選取的是其他路口的歷史告警。";
-            bVehicle.style.color = "";
-          }
-
-        });
-
-        
-const values = [
-  alert.node,
-  alert.vehicle_id ?? "未提供",
-  getVehicleDirection(alert.vehicle_id),
-  alert.risk === 2 ? "危險" : "注意",
-  formatTTC(alert.ttc_now),
-  formatMs(alert.t_total_ms)
-];
-
-
-        values.forEach((value, index) => {
-          const td = document.createElement("td");
-          td.textContent = value;
-          td.style.padding = "10px 12px";
-          td.style.borderBottom = "1px solid #30435d";
-
-          if (index === 3) {
-            td.style.color =
-              alert.risk === 2 ? "#ff7777" : "#ffd166";
-            td.style.fontWeight = "bold";
-          }
-
-          tr.appendChild(td);
-        });
-
-        table.appendChild(tr);
-      });
-
-      alertList.replaceChildren(table);
-      alertList.style.overflowX = "auto";
-    }
-
-
-    // 兩段式 AI 告警：讀取歷史測試資料
-    const cautionCount = A.risk.caution + B.risk.caution;
-    const dangerCount = A.risk.danger + B.risk.danger;
-
-    document.getElementById("caution-count").textContent =
-      cautionCount.toLocaleString() + " 筆";
-
-    document.getElementById("danger-count").textContent =
-      dangerCount.toLocaleString() + " 筆";
-
-    // 更新說明文字
-    latencyTotal.closest(".card").querySelector(".note").textContent =
-      "UE 經 5G 核網到 MEC 再回到 UE 的往返時間（各路口紀錄的中位數）。";
-
-    document.getElementById("safe-count").closest(".card").querySelector(".note").textContent =
-      `路口 A 有 ${A.alerts.length} 筆、路口 B 有 ${B.alerts.length} 筆告警紀錄。`;
-
+    if (dashboardMode !== "live") return;
+    renderLive(data);
   } catch (error) {
-    console.error("面板資料載入失敗：", error);
-    document.querySelector("header .status").textContent =
-      "歷史資料載入失敗，請檢查 data.json 與 HTTP 伺服器";
+    if (dashboardMode !== "live") return;
+    console.error("即時資料輪詢失敗：", error);
+    const status = document.getElementById("live-status");
+    status.textContent = "無法連到匯聚服務（/api/live）：" + error.message;
+    status.style.color = "#f87171";
+  } finally {
+    livePollBusy = false;
   }
 }
 
-// Historical UE replay state (not VM live data).
-let historicalReplayRecords = [];
-let historicalReplayIndex = 0;
-let historicalReplayTimer = null;
-let historicalReplayPlaying = false;
-
-function stopHistoricalReplayTimer() {
-  if (historicalReplayTimer !== null) {
-    clearInterval(historicalReplayTimer);
-    historicalReplayTimer = null;
-  }
-
-  historicalReplayPlaying = false;
+function startLivePolling() {
+  stopLivePolling();
+  livePollTimer = setInterval(pollLiveOnce, LIVE_POLL_MS);
 }
 
-function renderHistoricalReplayRecord(record, index, total) {
-  const panel = document.getElementById("replay-panel");
-  const vehicle = document.getElementById("replay-vehicle");
-  const risk = document.getElementById("replay-risk");
-  const latency = document.getElementById("replay-latency");
-  const step = document.getElementById("replay-step");
-  const status = document.getElementById("replay-status");
-
-  if (!panel || !vehicle || !risk || !latency || !step || !status) {
-    throw new Error("Historical replay panel elements missing");
+function stopLivePolling() {
+  if (livePollTimer !== null) {
+    clearInterval(livePollTimer);
+    livePollTimer = null;
   }
-
-  const riskLabels = {
-    0: "安全",
-    1: "注意",
-    2: "危險"
-  };
-
-  const riskColors = {
-    0: "#16a34a",
-    1: "#ca8a04",
-    2: "#dc2626"
-  };
-
-  vehicle.textContent = record.vehicle_id;
-  risk.textContent =
-    "風險狀態：" + riskLabels[record.risk_pred] +
-    "（Risk " + record.risk_pred + "）";
-  risk.style.color = riskColors[record.risk_pred];
-
-  latency.textContent = record.t_total_ms.toFixed(2) + " ms";
-  step.textContent =
-    "重播進度：" + (index + 1) + " / " + total;
-
-  status.textContent =
-    "歷史 UE 推論紀錄（非 VM 即時資料）";
 }
 
-function advanceHistoricalReplay() {
-  if (historicalReplayRecords.length === 0) {
-    throw new Error("Historical replay has not been initialized");
-  }
+// ===== 歷史回放模式：播放 make_replay.py 轉好的錄製檔（11/27）=====
+// 資料是錄好的真實 MEC 推論結果（record_live 錄 /recent），不是即時連線。
+// 每個時刻組成跟 /api/live 相同形狀，交給 renderLiveMap／renderLiveStats／renderLiveAlerts 畫。
+// 時間軸用 sim_time（每格 0.1 秒），1× = 真實車速；A、B 共用一個播放時鐘。
+// 有新錄製：python3 dashboard/make_replay.py <錄製資料夾> -o dashboard/replay_live_YYYYMMDD.json，
+// 再在下面陣列加一筆（檔名要符合 server.py 白名單 replay_live_YYYYMMDD）。
+const PLAYBACK_FILES = [
+  { file: "./replay_live_20261126.json", label: "2026-11-26 23:55–00:05 錄製" },
+  { file: "./replay_fdcompare_a.json", label: "協同對照：A 路口 5 件（蒸餾前漏、蒸餾後抓到）" }
+];
+const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 2];
+const PLAYBACK_MAX_DT_S = 0.25;    // 分頁切走再回來時，一次最多前進這麼多（真實秒數）
 
-  if (historicalReplayIndex >= historicalReplayRecords.length - 1) {
-    stopHistoricalReplayTimer();
-    return false;
-  }
+const playbackCache = new Map();   // 檔名 → 已載入的資料
+const playback = {
+  data: null, file: null,
+  t: 0, duration: 0, speed: 1,
+  playing: false, raf: null, lastNow: null, shownStep: -1
+};
 
-  historicalReplayIndex += 1;
+const pbStep = t => Math.floor(t * 10 + 1e-6);    // 回放時間 → 格數（每格 0.1 秒）
 
-  renderHistoricalReplayRecord(
-    historicalReplayRecords[historicalReplayIndex],
-    historicalReplayIndex,
-    historicalReplayRecords.length
-  );
-
-  if (historicalReplayIndex >= historicalReplayRecords.length - 1) {
-    stopHistoricalReplayTimer();
-  }
-
-  return true;
-}
-
-function startHistoricalReplay() {
-  if (historicalReplayRecords.length === 0) {
-    throw new Error("Historical replay has not been initialized");
-  }
-
-  if (historicalReplayPlaying) {
-    return false;
-  }
-
-  if (historicalReplayIndex >= historicalReplayRecords.length - 1) {
-    historicalReplayIndex = 0;
-
-    renderHistoricalReplayRecord(
-      historicalReplayRecords[0],
-      0,
-      historicalReplayRecords.length
-    );
-  }
-
-  stopHistoricalReplayTimer();
-  historicalReplayPlaying = true;
-
-  const playButton = document.getElementById("replay-play-btn");
-  const pauseButton = document.getElementById("replay-pause-btn");
-
-  if (!playButton || !pauseButton) {
-    stopHistoricalReplayTimer();
-    throw new Error("Replay control buttons missing");
-  }
-
-  playButton.disabled = true;
-  pauseButton.disabled = false;
-
-  historicalReplayTimer = setInterval(() => {
-    const advanced = advanceHistoricalReplay();
-
-    if (!advanced || !historicalReplayPlaying) {
-      stopHistoricalReplayTimer();
-      playButton.disabled = false;
-      pauseButton.disabled = true;
-    }
-  }, 1000);
-
-  return true;
-}
-
-function pauseHistoricalReplay() {
-  if (!historicalReplayPlaying) {
-    return false;
-  }
-
-  stopHistoricalReplayTimer();
-
-  const playButton = document.getElementById("replay-play-btn");
-  const pauseButton = document.getElementById("replay-pause-btn");
-
-  if (!playButton || !pauseButton) {
-    throw new Error("Replay control buttons missing");
-  }
-
-  playButton.disabled = false;
-  pauseButton.disabled = true;
-
-  return true;
-}
-
-async function initializeHistoricalReplay() {
-  const data = await loadHistoricalReplayData();
-
-  stopHistoricalReplayTimer();
-
-  historicalReplayRecords = data.records;
-  historicalReplayIndex = 0;
-
-  renderHistoricalReplayRecord(
-    historicalReplayRecords[0],
-    historicalReplayIndex,
-    historicalReplayRecords.length
-  );
-
-  const playButton = document.getElementById("replay-play-btn");
-  const pauseButton = document.getElementById("replay-pause-btn");
-
-  if (!playButton || !pauseButton) {
-    throw new Error("Replay control buttons missing");
-  }
-
-  playButton.disabled = false;
-  pauseButton.disabled = true;
-
-  return {
-    source: data.source,
-    live: data.live,
-    total: historicalReplayRecords.length,
-    index: historicalReplayIndex,
-    playing: historicalReplayPlaying
-  };
-}
-
-async function previewHistoricalReplayFirstRecord() {
-  const data = await loadHistoricalReplayData();
-
-  const panel = document.getElementById("replay-panel");
-
-  if (!panel) {
-    throw new Error("Replay panel missing");
-  }
-
-  renderHistoricalReplayRecord(
-    data.records[0],
-    0,
-    data.records.length
-  );
-
-  panel.style.display = "block";
-
-  return {
-    source: data.source,
-    live: data.live,
-    vehicle: data.records[0].vehicle_id,
-    risk: data.records[0].risk_pred,
-    total: data.records.length
-  };
-}
-
-async function loadHistoricalReplayData() {
-  const response = await fetch("./replay.json", {
-    cache: "no-store"
-  });
-
-  if (!response.ok) {
-    throw new Error("Historical replay HTTP " + response.status);
-  }
-
+async function loadPlaybackFile(file) {
+  if (playbackCache.has(file)) return playbackCache.get(file);
+  const response = await fetch(file, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`${file}：HTTP ${response.status}`);
   const data = await response.json();
-
-  if (
-    data.source !== "historical_ue_log" ||
-    data.live !== false ||
-    !Array.isArray(data.records) ||
-    data.records.length === 0
-  ) {
-    throw new Error("Invalid historical replay data");
+  if (data.kind === "fd_compare") {             // 協同對照（make_fd_compare.py，11/28）
+    if (data.version !== 1) throw new Error(`${file}：不認得的格式版本 ${data.version}`);
+    data._col = Object.fromEntries(data.fields.map((name, i) => [name, i]));
+    playbackCache.set(file, data);
+    return data;
   }
-
-  for (const record of data.records) {
-    if (
-      record.intersection !== "B" ||
-      typeof record.vehicle_id !== "string" ||
-      ![0, 1, 2].includes(record.risk_pred) ||
-      typeof record.t_total_ms !== "number"
-    ) {
-      throw new Error("Invalid historical replay record");
+  // version 2（#4a）：alerts_model／alerts_max 兩份；version 1 只有一份 alerts，當 max
+  if (data.version !== 1 && data.version !== 2) throw new Error(`${file}：不認得的格式版本 ${data.version}`);
+  const lists = data.version === 1
+    ? { model: null, max: data.alerts }
+    : { model: data.alerts_model, max: data.alerts_max };
+  const col = Object.fromEntries(data.fields.map((name, i) => [name, i]));
+  const scol = Object.fromEntries(data.stat_fields.map((name, i) => [name, i]));
+  data._col = col;
+  data._scol = scol;
+  // 每份清單：警示、各筆的格數（已依 t 排序）、前 i 筆每個路口的注意／危險累計（告警卡片用）
+  data._al = {};
+  for (const [key, list] of Object.entries(lists)) {
+    if (!list) { data._al[key] = null; continue; }
+    const prefix = [];
+    const run = {};
+    for (const node of Object.keys(data.nodes)) run[node] = { caution: 0, danger: 0 };
+    prefix.push(structuredClone(run));
+    for (const a of list) {
+      if (run[a.node]) run[a.node][a.level >= 2 ? "danger" : "caution"] += 1;
+      prefix.push(structuredClone(run));
     }
+    data._al[key] = { list, steps: list.map(a => Math.round(a.t * 10)), prefix };
   }
-
+  playbackCache.set(file, data);
   return data;
 }
 
-let liveMaps = null;
-let liveMapInitPromise = null;
+// 某個時刻 → 跟 /api/live 相同形狀的資料
+function playbackSnapshot(data, step) {
+  const c = data._col;
+  const sc = data._scol;
+  const nodes = {};
+  const vehicles = [];
 
-async function initializeLiveMaps() {
-  if (liveMaps) {
-    return liveMaps;
-  }
-
-  if (liveMapInitPromise) {
-    return liveMapInitPromise;
-  }
-
-  const status = document.getElementById("live-map-status");
-
-  liveMapInitPromise = (async () => {
-    const api = window.V2XLiveMap;
-
-    const containerA =
-      document.getElementById("live-map-a");
-
-    const containerB =
-      document.getElementById("live-map-b");
-
-    try {
-      if (!api ||
-          typeof api.loadGeometry !== "function" ||
-          typeof api.createRoadMap !== "function") {
-        throw new Error("Live map module unavailable");
-      }
-
-      if (!containerA || !containerB || !status) {
-        throw new Error("Live map elements missing");
-      }
-
-      status.textContent =
-        "\u5730\u5716\u72c0\u614b\uff1a\u6b63\u5728\u8f09\u5165\u8def\u7db2";
-
-      status.style.color = "#94a3b8";
-
-      const geometry = await api.loadGeometry();
-
-      const mapA = api.createRoadMap(
-        containerA, geometry.A
-      );
-
-      const mapB = api.createRoadMap(
-        containerB, geometry.B
-      );
-
-      liveMaps = {
-        A: mapA,
-        B: mapB
-      };
-
-      status.textContent =
-        "\u5730\u5716\u72c0\u614b\uff1a\u96d9\u8def\u53e3\u8def\u7db2\u5df2\u8f09\u5165\uff0c\u7b49\u5f85\u8eca\u8f1b\u8cc7\u6599";
-
-      status.style.color = "#4ade80";
-
-      return liveMaps;
-
-    } catch (error) {
-      liveMaps = null;
-
-      containerA?.replaceChildren();
-      containerB?.replaceChildren();
-
-      if (status) {
-        status.textContent =
-          "\u5730\u5716\u72c0\u614b\uff1a\u8def\u7db2\u8f09\u5165\u5931\u6557";
-
-        status.style.color = "#f87171";
-      }
-
-      console.error("Live map initialization failed:", error);
-
-      throw error;
+  for (const [node, nd] of Object.entries(data.nodes)) {
+    const k = Math.min(step, nd.frames.length - 1);
+    const ref = i => (i == null ? null : nd.ids[i]);
+    for (const row of nd.frames[k]) {
+      const risk_pred = row[c.risk_pred];
+      const risk_rule = row[c.risk_rule];
+      vehicles.push({
+        node,
+        vehicle_id: nd.ids[row[c.vid]],
+        x: row[c.x], y: row[c.y], heading: row[c.heading], speed: row[c.speed],
+        lane_id: nd.lanes[row[c.lane]],
+        risk_pred, risk_rule,
+        level: riskBasis === "model" ? levelModel({ risk_pred }) : levelMax({ risk_pred, risk_rule }),
+        conflict_with: ref(row[c.conflict_with]),
+        rule_target: ref(row[c.rule_target]),
+        rel_dist: row[c.rel_dist], ttc_now: row[c.ttc_now], t3_infer_ms: row[c.t3_infer_ms],
+        sim_time: Math.round((nd.t0 + k * nd.step) * 10) / 10
+      });
     }
-  })();
+    const st = nd.stats[k];
+    nodes[node] = {
+      playback: true,
+      ended: step > nd.frames.length - 1,
+      t: k * nd.step,
+      vehicles: st[sc.vehicles],
+      rate_hz: st[sc.rate_hz],
+      median_mec_ms: st[sc.median_mec_ms],
+      median_t3_ms: st[sc.median_t3_ms],
+      model_round: nd.model_round
+    };
+  }
 
-  try {
-    return await liveMapInitPromise;
-  } finally {
-    liveMapInitPromise = null;
+  // 回放時間之前的警示（目前判斷依據那份）：最新在上，最多 30 列；counts＝到這一刻為止的累計
+  const al = data._al[riskBasis];
+  if (!al) return { nodes, vehicles, alerts: [], counts: null };
+  let hi = al.steps.length;   // 第一個 > step 的位置
+  let lo = 0;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (al.steps[mid] <= step) lo = mid + 1; else hi = mid;
+  }
+  const alerts = al.list.slice(Math.max(0, lo - 30), lo).reverse();
+
+  return { nodes, vehicles, alerts, counts: al.prefix[lo] };
+}
+
+function playbackTimeText(snap) {
+  return Object.entries(snap.nodes).map(([node, info]) =>
+    `${node} ${info.t.toFixed(1)} s` + (info.ended ? "（錄製已結束）" : "")
+  ).join("／");
+}
+
+function renderPlayback(force = false) {
+  const data = playback.data;
+  if (!data) return;
+  const step = pbStep(playback.t);
+  if (!force && step === playback.shownStep) return;   // 時間步沒變就不重畫
+  playback.shownStep = step;
+  if (data.kind === "fd_compare") {
+    renderFdCompare(step);
+    return;
+  }
+
+  const snap = playbackSnapshot(data, step);
+  focusUpdate(snap.vehicles, "replay");
+  for (const node of Object.keys(data.nodes)) {
+    const mine = snap.vehicles.filter(v => v.node === node);
+    const offMap = renderLiveMap(node, mine);
+    renderLiveStats(node, snap.nodes[node], offMap);
+    renderRiskCard(node, snap.counts?.[node], mine,
+                   "累計＝回放開始到目前回放時間為止；此刻＝畫面上這一刻的車");
+  }
+  renderLiveAlerts(snap.alerts, snap.counts
+    ? "回放到目前為止還沒有注意或危險事件"
+    : "這個錄製檔是舊格式（version 1），沒有純模型警示清單；請用 make_replay.py 重新產生");
+
+  const timeText = playbackTimeText(snap);
+  document.getElementById("playback-time").textContent =
+    `回放時間 ${timeText}　｜　${playback.speed}×`;
+  const range = document.getElementById("playback-range");
+  if (Number(range.value) !== step) range.value = String(step);
+
+  const status = document.getElementById("live-status");
+  status.textContent = "";                        // 回放時間已在控制列；這裡只留錯誤或提示
+  status.title = `${playback.speed}× = ${playback.speed} 倍真實車速（依 sim_time）`;
+  status.style.color = "";
+}
+
+function renderPlaybackButtons() {
+  document.getElementById("playback-play").textContent =
+    playback.playing ? "⏸ 暫停" : (playback.t >= playback.duration ? "↺ 重播" : "▶ 播放");
+  document.getElementById("playback-back").disabled = playback.playing;
+  document.getElementById("playback-fwd").disabled = playback.playing;
+  for (const button of document.querySelectorAll("#playback-speeds button")) {
+    button.classList.toggle("active", Number(button.dataset.speed) === playback.speed);
   }
 }
 
-function renderLiveMapSnapshot(data) {
-  const api = window.V2XLiveMap;
-  const status = document.getElementById("live-map-status");
-
-  if (!liveMaps || !api ||
-      typeof api.renderSnapshot !== "function") {
-    return null;
+function playbackTick(now) {
+  if (!playback.playing) return;
+  if (playback.lastNow !== null) {
+    const dt = Math.min((now - playback.lastNow) / 1000, PLAYBACK_MAX_DT_S);
+    playback.t += dt * playback.speed;
   }
-
-  const snapshot = normalizeLiveSnapshot(data);
-
-  const results = {};
-  let totalVehicles = 0;
-  let totalRendered = 0;
-  let totalConflicts = 0;
-  let totalSkipped = 0;
-
-  for (const node of ["A", "B"]) {
-    const prefix = node.toLowerCase();
-
-    const records =
-      snapshot.vehicles_by_intersection[node];
-
-    const result = api.renderSnapshot(
-      liveMaps[node], records
-    );
-
-    results[node] = result;
-
-    const count = snapshot.vehicle_counts[node];
-    const risks = snapshot.risk_counts[node];
-
-    const metrics = {
-      count: count,
-      unclassified: risks.unclassified,
-      safe: risks.safe,
-      caution: risks.caution,
-      danger: risks.danger,
-      unknown: risks.unknown
-    };
-
-    for (const [key, value] of Object.entries(metrics)) {
-      const element = document.getElementById(
-        `live-${prefix}-${key}`
-      );
-
-      if (element) {
-        element.textContent = String(value);
-      }
-    }
-
-    totalVehicles += count;
-    totalRendered += result.vehicles.rendered;
-    totalSkipped += result.vehicles.skipped;
-    totalConflicts += result.conflicts.rendered;
+  playback.lastNow = now;
+  if (playback.t >= playback.duration) {
+    playback.t = playback.duration;
+    renderPlayback();
+    pausePlayback();
+    return;
   }
+  renderPlayback();
+  playback.raf = requestAnimationFrame(playbackTick);
+}
 
-  if (status) {
-    const source = snapshot.live
-      ? "MEC"
-      : "\u672c\u6a5f\u6a21\u64ec";
+function playPlayback() {
+  if (!playback.data || playback.playing) return;
+  if (playback.t >= playback.duration) playback.t = 0;   // 播完再按＝從頭
+  playback.playing = true;
+  playback.lastNow = null;
+  playback.raf = requestAnimationFrame(playbackTick);
+  renderPlaybackButtons();
+}
 
-    status.textContent =
-      `\u5730\u5716\u72c0\u614b\uff1a${source}` +
-      ` | \u8eca\u8f1b ${totalVehicles}` +
-      ` | \u5df2\u7e6a\u88fd ${totalRendered}` +
-      ` | \u885d\u7a81\u9023\u7dda ${totalConflicts}`;
+function pausePlayback() {
+  playback.playing = false;
+  if (playback.raf !== null) cancelAnimationFrame(playback.raf);
+  playback.raf = null;
+  playback.lastNow = null;
+  renderPlaybackButtons();
+}
 
-    if (totalSkipped > 0) {
-      status.textContent +=
-        ` | \u7121\u6cd5\u7e6a\u88fd ${totalSkipped}`;
+function togglePlayback() {
+  if (playback.playing) pausePlayback(); else playPlayback();
+}
 
-      status.style.color = "#facc15";
+function seekPlayback(t) {
+  // 對齊到格子，避免浮點誤差讓畫面停在上一格
+  playback.t = Math.min(Math.max(0, Math.round(t * 10) / 10), playback.duration);
+  renderPlayback();
+  renderPlaybackButtons();
+}
+
+function stepPlayback(delta) {
+  if (playback.playing) return;
+  seekPlayback(pbStep(playback.t) / 10 + delta);
+}
+
+function jumpToNextDanger() {
+  const data = playback.data;
+  if (!data || data.kind === "fd_compare") return;
+  const step = pbStep(playback.t);
+  const al = data._al[riskBasis] ?? data._al.max;
+  const index = al.list.findIndex((a, i) => a.level === 2 && al.steps[i] > step);
+  pausePlayback();
+  if (index < 0) {
+    const status = document.getElementById("live-status");
+    status.textContent = "這之後沒有「危險」警示了";
+    status.style.color = "#facc15";
+    return;
+  }
+  seekPlayback(al.steps[index] / 10);
+}
+
+async function initializePlayback(file) {
+  const status = document.getElementById("live-status");
+  if (playback.file !== file || !playback.data) {
+    pausePlayback();
+    status.textContent = "載入錄製資料中…";
+    status.style.color = "";
+    const data = await loadPlaybackFile(file);
+    const wasFd = playback.data?.kind === "fd_compare";
+    focusClear();                                 // 換錄製檔：車號不一樣了
+    playback.data = data;
+    playback.file = file;
+    if (data.kind === "fd_compare") {
+      playback.speed = FD_DEFAULT_SPEED;
+      setFdLayout(true);
+      fdSelectEvent(fd.event, false);            // 設定時間長度與視野（第一次是第 1 件）
     } else {
-      status.style.color = "#4ade80";
+      if (wasFd) playback.speed = 1;
+      setFdLayout(false);
+      playback.duration = Math.max(...Object.values(data.nodes).map(n => n.duration));
+      playback.t = 0;
+      document.getElementById("playback-range").max = String(pbStep(playback.duration));
     }
   }
-
-  return {
-    intersections: results,
-    totalVehicles,
-    totalRendered,
-    totalConflicts,
-    totalSkipped
-  };
+  renderPlayback(true);
+  renderPlaybackButtons();
 }
 
-function normalizeLiveSnapshot(data) {
-  if (!data || typeof data !== "object" ||
-      Array.isArray(data)) {
-    throw new Error("Invalid snapshot object");
+function playbackSourceText() {
+  const m = playback.data?.meta;
+  if (playback.data?.kind === "fd_compare") {
+    return "資料來源：歷史回放：協同對照（A 路口測試時段 SUMO 車流離線重播、三個模型推論，非即時）";
   }
-
-  const isMock =
-    data.source === "local_simulation" &&
-    data.live === false;
-
-  const isMec =
-    data.source === "mec_inference" &&
-    data.live === true;
-
-  if (!isMock && !isMec) {
-    throw new Error("Invalid snapshot source");
-  }
-
-  if (!data.intersections ||
-      typeof data.intersections !== "object" ||
-      Array.isArray(data.intersections)) {
-    throw new Error("Invalid intersections");
-  }
-
-  const version = data.schema_version ?? 1;
-
-  if (version !== 1 && version !== 2) {
-    throw new Error("Unsupported schema version");
-  }
-
-  if (isMec && version !== 2) {
-    throw new Error("MEC requires schema version 2");
-  }
-
-  const vehicles = { A: [], B: [] };
-  const counts = { A: 0, B: 0 };
-  const risks = {};
-
-  for (const node of ["A", "B"]) {
-    const record = data.intersections[node];
-
-    if (record != null &&
-        (typeof record !== "object" ||
-         Array.isArray(record))) {
-      throw new Error("Invalid intersection record: " + node);
-    }
-
-    if (version === 2) {
-      const records =
-        data.vehicles_by_intersection?.[node];
-
-      if (!Array.isArray(records)) {
-        throw new Error("Invalid vehicle list: " + node);
-      }
-
-      vehicles[node] = records.filter(
-        record =>
-          record &&
-          typeof record === "object" &&
-          !Array.isArray(record) &&
-          typeof record.vehicle_id === "string" &&
-          record.vehicle_id.length > 0
-      );
-    } else if (record &&
-               typeof record.vehicle_id === "string" &&
-               record.vehicle_id.length > 0) {
-      vehicles[node] = [record];
-    }
-
-    counts[node] = vehicles[node].length;
-
-    risks[node] = {
-      unclassified: 0,
-      safe: 0,
-      caution: 0,
-      danger: 0,
-      unknown: 0
-    };
-
-    for (const vehicle of vehicles[node]) {
-      switch (vehicle.risk_pred) {
-        case -1:
-          risks[node].unclassified++;
-          break;
-        case 0:
-          risks[node].safe++;
-          break;
-        case 1:
-          risks[node].caution++;
-          break;
-        case 2:
-          risks[node].danger++;
-          break;
-        default:
-          risks[node].unknown++;
-      }
-    }
-  }
-
-  return {
-    ...data,
-    schema_version: version,
-    vehicles_by_intersection: vehicles,
-    vehicle_counts: counts,
-    risk_counts: risks
-  };
+  return m
+    ? `資料來源：歷史回放：${m.start}–${m.end} 錄製的真實 MEC 推論結果（非即時）`
+    : "資料來源：歷史回放（非即時）";
 }
 
-async function loadLocalMonitorData() {
-  const response = await fetch("./live.json", {
-    cache: "no-store"
+// 控制列只建一次
+(function setupPlaybackControls() {
+  const select = document.getElementById("playback-file");
+  for (const { file, label } of PLAYBACK_FILES) {
+    select.appendChild(new Option(label, file));
+  }
+  select.addEventListener("change", () => {
+    initializePlayback(select.value).then(() => {
+      document.querySelector("header .status").textContent = playbackSourceText();
+    }).catch(showPlaybackError);
   });
 
-  if (!response.ok) {
-    throw new Error("Live monitor HTTP " + response.status);
+  const speeds = document.getElementById("playback-speeds");
+  for (const speed of PLAYBACK_SPEEDS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.speed = String(speed);
+    button.textContent = speed + "×";
+    button.addEventListener("click", () => {
+      playback.speed = speed;
+      renderPlaybackButtons();
+      renderPlayback(true);
+    });
+    speeds.appendChild(button);
   }
 
-  // 以伺服器（VM1）的時鐘判斷快照新舊，不依賴瀏覽器本機時間：
-  // live.json 的 updated_at 由 VM1 寫入，回應的 Date 標頭也來自 VM1，兩者同一個時鐘。
-  // 會場筆電時間不準時，原本 3 秒容許值會讓面板整片判為過期（115/12/01 學生實測遇到）。
-  const serverDate = Date.parse(response.headers.get("Date") || "");
-  if (Number.isFinite(serverDate)) {
-    // Date 標頭只到秒（無條件捨去），補 0.5 秒取中間值
-    serverClockOffsetMs = serverDate + 500 - Date.now();
-  }
+  document.getElementById("playback-play").addEventListener("click", togglePlayback);
+  document.getElementById("playback-back").addEventListener("click", () => stepPlayback(-0.1));
+  document.getElementById("playback-fwd").addEventListener("click", () => stepPlayback(0.1));
+  document.getElementById("playback-next-danger").addEventListener("click", jumpToNextDanger);
+  document.getElementById("playback-range").addEventListener("input", event => {
+    seekPlayback(Number(event.target.value) / 10);
+  });
 
-  const data = await response.json();
+  // 空白鍵播放／暫停、←／→ 前後一步（只在回放模式、且不是在選單裡打字時）
+  document.addEventListener("keydown", event => {
+    if (dashboardMode !== "playback" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = event.target.tagName;
+    if (tag === "SELECT" || tag === "TEXTAREA" ||
+        (tag === "INPUT" && event.target.type !== "range")) return;
+    if (event.key === " ") {
+      event.preventDefault();          // 不要捲動頁面，也不要觸發聚焦中按鈕的 click
+      if (!event.repeat) togglePlayback();
+    } else if (playback.data?.kind === "fd_compare" && ["1", "2", "3"].includes(event.key)) {
+      const m = playback.data.models[Number(event.key) - 1];   // 協同對照：1／2／3 切模型
+      if (m) fdSelectModel(m.key);
+    } else if (tag !== "INPUT" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      stepPlayback(event.key === "ArrowLeft" ? -0.1 : 0.1);
+    }
+  });
+  document.addEventListener("keyup", event => {
+    if (dashboardMode === "playback" && event.key === " ") event.preventDefault();
+  });
+})();
 
-  return normalizeLiveSnapshot(data);
+// ===== 歷史回放「協同對照」（11/28）=====
+// 資料：dashboard/make_fd_compare.py → replay_fdcompare_a.json（A 路口測試時段 SUMO 車流離線重播；
+// 特徵與視窗跟 training/events.py 相同）。A 單獨（第 0 輪）漏掉、聯邦蒸餾後（第 5 輪）抓到、
+// B 路口的模型（第 0 輪）本來就抓得到的 5 件危險事件，每件事件前 6 秒到後 1.5 秒。
+// 共用歷史回放的播放時鐘；切模型時間不動、只換顏色；只顯示模型等級（不併規則）。
+const FD_DEFAULT_SPEED = 0.5;
+const FD_DEFAULT_VIEWBOX = "100 100 200 200";      // 一般回放／即時模式的路口 A 視野
+const fd = { model: "a0", event: 0 };
+
+function fdEvent() {
+  return playback.data?.events?.[fd.event] ?? null;
 }
 
-// 伺服器時鐘 − 瀏覽器時鐘（毫秒）；取不到 Date 標頭時為 0，即退回用本機時間
-var serverClockOffsetMs = 0;
-
-function serverNow() {
-  return Date.now() + serverClockOffsetMs;
+function fdModel(key = fd.model) {
+  return playback.data?.models?.find(m => m.key === key) ?? null;
 }
 
-function getLiveRtt(record) {
-  if (!record) return null;
-
-  if (Object.prototype.hasOwnProperty.call(
-    record, "ue_prev_rtt_ms"
-  )) {
-    return record.ue_prev_rtt_ms;
-  }
-
-  return record.t_total_ms;
+function fdLeadText(s) {
+  if (!s.caught || s.lead_s == null) return "未警示";
+  return s.lead_capped ? `${s.lead_s.toFixed(1)} 秒以上` : `${s.lead_s.toFixed(1)} 秒`;
 }
 
-function formatLiveLatency(value) {
-  return typeof value === "number" &&
-         Number.isFinite(value) &&
-         value >= 0
-    ? value.toFixed(3) + " ms"
-    : "\u2014";
+function setFdLayout(on) {
+  document.getElementById("fd-controls").style.display = on ? "" : "none";
+  document.getElementById("fd-side").style.display = on ? "" : "none";
+  document.getElementById("fd-caption").style.display = on ? "" : "none";
+  document.getElementById("live-node-b").style.display = on ? "none" : "";
+  document.getElementById("live-legend").style.display = on ? "none" : "";
+  document.getElementById("live-alerts-title").style.display = on ? "none" : "";
+  document.getElementById("live-alerts").style.display = on ? "none" : "";
+  document.getElementById("playback-next-danger").style.display = on ? "none" : "";
+  for (const id of ["basis-controls", "risk-card-a"]) {     // 協同對照本來就是純模型（#4a）
+    document.getElementById(id).style.display = on ? "none" : "";
+  }
+  document.getElementById("live-title-a").textContent =
+    on ? "路口 A｜號誌十字路口（放大到事件附近）" : "路口 A｜號誌十字路口";
+  if (!on) {
+    document.getElementById("live-map-a").setAttribute("viewBox", FD_DEFAULT_VIEWBOX);
+    if (dashboardMode === "playback") setLivePanelText("playback");   // 換回錄製回放的標題與說明
+    return;
+  }
+  const data = playback.data;
+  document.getElementById("live-title").textContent = "歷史回放｜" + data.meta.title;
+  document.getElementById("live-desc").textContent =
+    data.meta.note + "同一台車、同一刻切換三個模型，看顏色變化；切模型時間不動。" +
+    "點一台車可在「這台車」看它在目前模型下的危險機率。" +
+    "鍵盤：空白鍵播放／暫停、←／→ 前後 0.1 秒、1／2／3 切模型。";
+  document.getElementById("fd-caption").textContent = data.meta.caption;
+  document.getElementById("live-stats-b").replaceChildren();
+  document.getElementById("live-sub-b").replaceChildren();
+  renderFdModelButtons();
 }
 
-function renderLiveLatencyMetrics(node, record) {
-  const prefix = node.toLowerCase();
-
-  const values = {
-    rtt: getLiveRtt(record),
-    mec: record?.t_mec_ms,
-    infer: record?.t3_inference_ms
-  };
-
-  for (const [key, value] of Object.entries(values)) {
-    const element = document.getElementById(
-      `live-${prefix}-${key}`
-    );
-
-    if (element) {
-      element.textContent = formatLiveLatency(value);
-    }
-  }
-}
-
-function renderLocalMonitorData(data) {
-  const riskNames = {
-    "-1": "尚未判定",
-    0: "安全",
-    1: "注意",
-    2: "危險"
-  };
-
-  const formatLatency = value =>
-    typeof value === "number" && Number.isFinite(value) && value >= 0
-      ? value.toFixed(3) + " ms"
-      : "未提供";
-
-  for (const node of ["A", "B"]) {
-    const record = data.intersections[node];
-    const prefix = node.toLowerCase();
-
-    renderLiveLatencyMetrics(node, record);
-
-    const vehicleElement =
-      document.getElementById(`local-${prefix}-vehicle`);
-
-    const statusElement =
-      document.getElementById(`local-${prefix}-status`);
-
-    const riskStyles = {
-      "-1": {
-        color: "#94a3b8",
-        background: "rgba(148, 163, 184, 0.12)"
-      },
-      0: {
-        color: "#4ade80",
-        background: "rgba(74, 222, 128, 0.10)"
-      },
-      1: {
-        color: "#fbbf24",
-        background: "rgba(251, 191, 36, 0.12)"
-      },
-      2: {
-        color: "#f87171",
-        background: "rgba(248, 113, 113, 0.12)"
-      },
-      unknown: {
-        color: "#cbd5e1",
-        background: "rgba(148, 163, 184, 0.12)"
-      }
-    };
-
-    const riskValue = record?.risk_pred;
-    const riskStyle = (
-      riskValue === -1 ||
-      riskValue === 0 ||
-      riskValue === 1 ||
-      riskValue === 2
-    )
-      ? riskStyles[riskValue]
-      : riskStyles.unknown;
-
-    const riskCard = vehicleElement.parentElement;
-
-    const cardBackgrounds = {
-      "-1": "rgba(148, 163, 184, 0.08)",
-      0: "rgba(74, 222, 128, 0.06)",
-      1: "rgba(251, 191, 36, 0.08)",
-      2: "rgba(248, 113, 113, 0.10)",
-      unknown: "rgb(16, 28, 48)"
-    };
-
-    const cardBackground = (
-      riskValue === -1 ||
-      riskValue === 0 ||
-      riskValue === 1 ||
-      riskValue === 2
-    )
-      ? cardBackgrounds[riskValue]
-      : cardBackgrounds.unknown;
-
-    riskCard.style.background = cardBackground;
-    riskCard.style.border =
-      `2px solid ${riskStyle.color}`;
-    riskCard.style.borderRadius = "12px";
-    riskCard.style.boxShadow =
-      `0 0 18px ${riskStyle.background}`;
-    riskCard.style.transition =
-      "background 0.3s, border-color 0.3s, box-shadow 0.3s";
-
-    vehicleElement.style.color = riskStyle.color;
-    statusElement.style.color = riskStyle.color;
-    statusElement.style.background = riskStyle.background;
-    statusElement.style.padding = "10px 12px";
-    statusElement.style.borderRadius = "8px";
-    statusElement.style.borderLeft =
-      `4px solid ${riskStyle.color}`;
-
-    if (!record) {
-      vehicleElement.textContent = "尚無車輛紀錄";
-      statusElement.textContent = "風險與延遲：未提供";
-      continue;
-    }
-
-    const risk = Number.isInteger(record.risk_pred)
-      ? (riskNames[record.risk_pred] ?? "\u672a\u77e5")
-      : "\u672a\u77e5";
-
-    vehicleElement.textContent =
-      typeof record.vehicle_id === "string"
-        ? record.vehicle_id
-        : "車輛 ID 未提供";
-
-    statusElement.textContent =
-      `風險：${risk}｜` +
-      `RTT：${formatLiveLatency(getLiveRtt(record))}｜` +
-      `MEC：${formatLiveLatency(record.t_mec_ms)}｜` +
-      `推論：${formatLiveLatency(record.t3_inference_ms)}`;
-  }
-
-  const updatedElement =
-    document.getElementById("local-monitor-updated");
-
-  const timestamp = Date.parse(data.updated_at);
-
-  updatedElement.textContent =
-    Number.isFinite(timestamp)
-      ? "快照建立時間：" +
-        new Date(timestamp).toLocaleString("zh-TW") +
-        "（非車輛事件時間）"
-      : "快照建立時間：未提供";
-}
-function checkSnapshotFreshness(
-  data,
-  maxAgeSeconds = data?.live === true ? 3 : 10
-) {
-  const timestamp = Date.parse(data?.updated_at);
-
-  if (!Number.isFinite(timestamp)) {
-    return {
-      fresh: false,
-      ageSeconds: null,
-      reason: "快照時間無效或未提供"
-    };
-  }
-
-  const ageSeconds = (serverNow() - timestamp) / 1000;
-
-  if (ageSeconds < -5) {
-    return {
-      fresh: false,
-      ageSeconds,
-      reason: "快照時間晚於目前時間"
-    };
-  }
-
-  if (ageSeconds > maxAgeSeconds) {
-    return {
-      fresh: false,
-      ageSeconds,
-      reason: "快照已過期"
-    };
-  }
-
-  return {
-    fresh: true,
-    ageSeconds,
-    reason: "快照建立時間在允許範圍內"
-  };
-}
-function clearUnavailableMonitorData(reason) {
-  if (liveMaps) {
-    for (const node of ["A", "B"]) {
-      window.V2XLiveMap.renderSnapshot(
-        liveMaps[node], []
-      );
-    }
-  }
-
-  for (const node of ["a", "b"]) {
-    for (const key of [
-      "count", "unclassified", "safe",
-      "caution", "danger", "unknown",
-      "rtt", "mec", "infer"
-    ]) {
-      const metric = document.getElementById(
-        `live-${node}-${key}`
-      );
-
-      if (metric) {
-        metric.textContent = "\u2014";
-      }
-    }
-
-    const vehicle = document.getElementById(
-      `local-${node}-vehicle`
-    );
-
-    const status = document.getElementById(
-      `local-${node}-status`
-    );
-
-    if (vehicle) {
-      vehicle.textContent = "\u2014";
-      vehicle.style.color = "#94a3b8";
-
-      const card = vehicle.parentElement;
-
-      card.style.opacity = "0.65";
-      card.style.background = "rgb(16, 28, 48)";
-      card.style.border = "2px solid #94a3b8";
-      card.style.boxShadow = "none";
-    }
-
-    if (status) {
-      status.textContent = reason;
-      status.style.color = "#94a3b8";
-      status.style.background =
-        "rgba(148, 163, 184, 0.12)";
-      status.style.borderLeft =
-        "4px solid #94a3b8";
-    }
-  }
-}
-
-function renderMonitorSource(data) {
-  const isMec = data?.live === true;
-
-  const title = document.getElementById(
-    "monitor-source-title"
-  );
-
-  const note = document.getElementById(
-    "monitor-source-note"
-  );
-
-  if (title) {
-    title.textContent = isMec
-      ? "\u96d9\u8def\u53e3\u4ea4\u901a\u76e3\u63a7\uff5cMEC \u63a8\u8ad6\u8cc7\u6599"
-      : "\u96d9\u8def\u53e3\u4ea4\u901a\u76e3\u63a7\uff5c\u672c\u6a5f\u6a21\u64ec";
-  }
-
-  if (note) {
-    note.textContent = isMec
-      ? "MEC \u63a8\u8ad6\u5feb\u7167\uff0c\u4f9d\u8cc7\u6599\u65b0\u9bae\u5ea6\u986f\u793a\u8eca\u8f1b\u72c0\u614b\u3002"
-      : "\u672c\u6a5f\u6a21\u64ec\u6e2c\u8a66\u8cc7\u6599\uff0c\u975e VM \u5373\u6642\u8cc7\u6599\u3002";
-  }
-}
-
-function renderSnapshotFreshness(data) {
-  const element = document.getElementById(
-    "local-monitor-freshness"
-  );
-
-  const panel = document.getElementById(
-    "local-monitor-panel"
-  );
-
-  const result = checkSnapshotFreshness(data);
-  const isMec = data?.live === true;
-
-  if (element) {
-    if (result.fresh) {
-      element.textContent = isMec
-        ? "\u8cc7\u6599\u72c0\u614b\uff1aMEC \u5feb\u7167\u6642\u9593\u6aa2\u67e5\u901a\u904e"
-        : "\u8cc7\u6599\u72c0\u614b\uff1a\u672c\u6a5f\u6a21\u64ec\u5feb\u7167\u6642\u9593\u6aa2\u67e5\u901a\u904e\uff08\u975e VM \u5373\u6642\u8cc7\u6599\uff09";
-
-      element.style.color = isMec
-        ? "#4ade80"
-        : "#60a5fa";
-
-    } else {
-      element.textContent =
-        "\u8cc7\u6599\u72c0\u614b\uff1a" + result.reason;
-
-      element.style.color = "#facc15";
-    }
-  }
-
-  if (panel) {
-    let notice = document.getElementById(
-      "local-stale-warning"
-    );
-
-    if (!notice) {
-      notice = document.createElement("div");
-      notice.id = "local-stale-warning";
-      notice.setAttribute("role", "status");
-      panel.prepend(notice);
-
-      Object.assign(notice.style, {
-        background: "rgba(251, 191, 36, 0.12)",
-        color: "#fbbf24",
-        border: "1px solid #fbbf24",
-        borderRadius: "10px",
-        padding: "12px 16px",
-        marginBottom: "16px",
-        fontWeight: "700"
-      });
-    }
-
-    notice.textContent =
-      "\u26a0 " + result.reason +
-      "\uff0c\u76ee\u524d\u8eca\u8f1b\u72c0\u614b\u7121\u6cd5\u78ba\u8a8d";
-
-    notice.style.display =
-      result.fresh ? "none" : "block";
-  }
-
-  if (!result.fresh) {
-    clearUnavailableMonitorData(
-      "\u7b49\u5f85\u6709\u6548\u5feb\u7167"
-    );
-
-    const mapStatus = document.getElementById(
-      "live-map-status"
-    );
-
-    if (mapStatus) {
-      mapStatus.textContent =
-        "\u5730\u5716\u72c0\u614b\uff1a" + result.reason;
-
-      mapStatus.style.color = "#facc15";
-    }
-
-  } else {
-    for (const node of ["a", "b"]) {
-      const card = document.getElementById(
-        `local-${node}-vehicle`
-      )?.parentElement;
-
-      if (card) {
-        card.style.opacity = "1";
-      }
-    }
-  }
-
-  return result;
-}
-let currentLocalSnapshot = null;
-let dashboardModeEpoch = 0;
-let dashboardModeSwitchInProgress = false;
-let localMonitorReadFailed = false;
-
-function applyLiveMonitorSnapshot(data) {
-  currentLocalSnapshot = data;
-  localMonitorReadFailed = false;
-
-  renderMonitorSource(data);
-
-  const freshness = checkSnapshotFreshness(data);
-
-  let result = null;
-
-  if (freshness.fresh) {
-    renderLocalMonitorData(data);
-    result = renderLiveMapSnapshot(data);
-  } else {
-    renderLocalMonitorData({
-      ...data,
-      intersections: { A: null, B: null }
+function renderFdModelButtons() {
+  const box = document.getElementById("fd-models");
+  if (!box.childElementCount) {
+    playback.data.models.forEach((m, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.model = m.key;
+      button.title = `${m.weights}｜門檻 注意 ${m.caution}／危險 ${m.danger}（鍵盤 ${i + 1}）`;
+      button.append(m.label);
+      const small = document.createElement("small");
+      small.textContent = `危險門檻 ${m.danger.toFixed(2)}`;
+      button.appendChild(small);
+      button.addEventListener("click", () => fdSelectModel(m.key));
+      box.appendChild(button);
     });
   }
-
-  renderSnapshotFreshness(data);
-
-  const header = document.querySelector("header .status");
-
-  if (header) {
-    header.textContent = data.live
-      ? "\u8cc7\u6599\u4f86\u6e90\uff1aMEC \u63a8\u8ad6\u5feb\u7167"
-      : "\u8cc7\u6599\u4f86\u6e90\uff1a\u672c\u6a5f\u6a21\u64ec\u6e2c\u8a66\uff08\u975e VM \u5373\u6642\u8cc7\u6599\uff09";
-  }
-
-  return result;
-}
-
-function showLiveMonitorReadError() {
-  localMonitorReadFailed = true;
-
-  clearUnavailableMonitorData(
-    "\u8cc7\u6599\u8b80\u53d6\u5931\u6557"
-  );
-
-  const status = document.getElementById(
-    "live-map-status"
-  );
-
-  if (status) {
-    status.textContent =
-      "\u5730\u5716\u72c0\u614b\uff1a\u8cc7\u6599\u8b80\u53d6\u5931\u6557\uff0c\u7b49\u5f85\u91cd\u8a66";
-
-    status.style.color = "#f87171";
-  }
-
-  const freshness = document.getElementById(
-    "local-monitor-freshness"
-  );
-
-  if (freshness) {
-    freshness.textContent =
-      "\u8cc7\u6599\u72c0\u614b\uff1a\u8b80\u53d6\u5931\u6557\uff0c\u76ee\u524d\u72c0\u614b\u672a\u77e5";
-
-    freshness.style.color = "#f87171";
-  }
-
-  const notice = document.getElementById(
-    "local-stale-warning"
-  );
-
-  if (notice) {
-    notice.style.display = "none";
-  }
-
-  const header = document.querySelector(
-    "header .status"
-  );
-
-  if (header) {
-    header.textContent =
-      "\u8cc7\u6599\u4f86\u6e90\uff1a\u76e3\u63a7\u5feb\u7167\u8b80\u53d6\u5931\u6557";
-  }
-
-  const note = document.getElementById(
-    "monitor-source-note"
-  );
-
-  if (note) {
-    note.textContent =
-      "\u76ee\u524d\u8cc7\u6599\u7121\u6cd5\u78ba\u8a8d\uff0c\u7b49\u5f85\u91cd\u8a66\u3002";
+  for (const button of box.querySelectorAll("button")) {
+    const active = button.dataset.model === fd.model;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   }
 }
 
-function startFreshnessTimer() {
-  if (window.dashboardFreshnessTimer) {
-    clearInterval(window.dashboardFreshnessTimer);
-  }
-
-  window.dashboardFreshnessTimer = setInterval(() => {
-    const panel = document.getElementById(
-      "local-monitor-panel"
-    );
-
-    if (
-      currentLocalSnapshot &&
-      !localMonitorReadFailed &&
-      !dashboardModeSwitchInProgress &&
-      panel &&
-      panel.style.display !== "none"
-    ) {
-      renderSnapshotFreshness(currentLocalSnapshot);
-    }
-  }, 1000);
+function fdSelectModel(key) {
+  if (!fdModel(key)) return;
+  fd.model = key;                                // 時間不動，只換顏色
+  renderFdModelButtons();
+  renderPlayback(true);
 }
 
-startFreshnessTimer();
-let localMonitorPollInProgress = false;
+// 切到第 index 件：從事件前 6 秒開始，autoplay 時自動播放
+function fdSelectEvent(index, autoplay = true) {
+  const events = playback.data.events;
+  fd.event = Math.min(Math.max(0, index), events.length - 1);
+  const ev = fdEvent();
+  pausePlayback();
+  focusClear();                                   // 換事件：上一件的車不在畫面上了
+  playback.duration = Math.round((ev.frames.length - 1)) / 10;
+  playback.t = 0;
+  document.getElementById("playback-range").max = String(ev.frames.length - 1);
+  const [x0, y0, size] = ev.view;                // SUMO 座標（y 往北）→ SVG（y 往下）
+  document.getElementById("live-map-a").setAttribute("viewBox", `${x0} ${400 - y0 - size} ${size} ${size}`);
+  document.getElementById("fd-event-no").textContent = `第 ${fd.event + 1}／${events.length} 件`;
+  document.getElementById("fd-prev").disabled = fd.event === 0;
+  document.getElementById("fd-next").disabled = fd.event === events.length - 1;
+  renderPlayback(true);
+  renderPlaybackButtons();
+  if (autoplay) playPlayback();
+}
 
-async function pollLocalMonitorOnce() {
-  if (localMonitorPollInProgress) {
-    return "skipped: previous request pending";
+function fdTable(table, head, rows) {
+  table.replaceChildren();
+  const tr = table.insertRow();
+  for (const h of head) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    tr.appendChild(th);
   }
-
-  if (dashboardModeSwitchInProgress) {
-    return "skipped: mode switching";
-  }
-
-  const panel = document.getElementById(
-    "local-monitor-panel"
-  );
-
-  if (!panel || panel.style.display === "none") {
-    return "skipped: local mode inactive";
-  }
-
-  const requestEpoch = dashboardModeEpoch;
-
-  const stillActive = () =>
-    requestEpoch === dashboardModeEpoch &&
-    !dashboardModeSwitchInProgress &&
-    panel.style.display !== "none";
-
-  localMonitorPollInProgress = true;
-
-  try {
-    if (!liveMaps) {
-      try {
-        await initializeLiveMaps();
-      } catch (error) {
-        console.warn("Map unavailable:", error);
+  for (const { cells, cur } of rows) {
+    const row = table.insertRow();
+    if (cur) row.className = "cur";
+    for (const c of cells) {
+      const td = row.insertCell();
+      if (typeof c === "object" && c !== null) {
+        td.textContent = c.text;
+        if (c.cls) td.className = c.cls;
+        if (c.color) td.style.color = c.color;
+      } else {
+        td.textContent = c;
       }
     }
+  }
+}
 
-    if (!stillActive()) {
-      return "skipped: mode changed";
+function renderFdCompare(step) {
+  const data = playback.data;
+  const ev = fdEvent();
+  const model = fdModel();
+  const c = data._col;
+  const k = Math.min(step, ev.frames.length - 1);
+  const simT = ev.t_start + k * 0.1;
+  const lvKey = "lv_" + model.key;
+  const pKey = "p_" + model.key;
+
+  const vehicles = ev.frames[k].map(row => {
+    const id = ev.ids[row[c.vid]];
+    const p = row[c[pKey]];
+    const highlight = row[c.vid] === ev.a || row[c.vid] === ev.b;
+    return {
+      node: "A", vehicle_id: id, x: row[c.x], y: row[c.y], heading: row[c.heading], speed: row[c.speed],
+      level: row[c[lvKey]],
+      conflict_with: row[c.conflict_with] == null ? null : ev.ids[row[c.conflict_with]],
+      rule_target: null, highlight, danger_p: p,
+      // 只標事件兩台車（①②）；其他注意／危險的車不標車號，避免排隊車的標籤疊在一起（滑鼠提示仍有）
+      label: highlight ? (row[c.vid] === ev.a ? "①" : "②") : "",
+      title: `${id}｜${model.short}：${LIVE_LEVEL_NAME[row[c[lvKey]]]}（危險機率 ${p.toFixed(4)}）\n` +
+             data.models.map(m => `${m.short} ${row[c["p_" + m.key]].toFixed(4)}`).join("｜") + "\n" +
+             `速度 ${liveFixed(row[c.speed] * 3.6, 1, " km/h")}｜衝突對象 ` +
+             (row[c.conflict_with] == null ? "無" : ev.ids[row[c.conflict_with]])
+    };
+  });
+  focusUpdate(vehicles, "fdcompare");
+  renderLiveMap("A", vehicles);
+
+  // 倒數：事件時刻＝兩台車 min(TTC, PET) 首次 < 1.5 秒
+  const remain = ev.t_event - simT;
+  const cd = document.getElementById("fd-countdown");
+  const inWindow = remain <= data.meta.lookback_s + 1e-6 && remain >= -data.meta.after_tol_s - 1e-6;
+  if (remain > 0.05) {
+    cd.textContent = `距離衝突 ${remain.toFixed(1)} 秒`;
+    cd.className = remain <= data.meta.lookback_s + 1e-6 ? "near" : "";
+  } else {
+    cd.textContent = "衝突發生";
+    cd.className = "hit";
+  }
+  const sub = document.getElementById("fd-countdown-sub");
+  sub.textContent = inWindow ? "▶ 判定時段：這段有警示才算抓到" : "";
+  sub.title = `sim_time ${simT.toFixed(1)} s（事件 ${ev.t_event.toFixed(1)} s）`;
+
+  // 目前模型與事件資訊
+  document.getElementById("fd-model-now").textContent =
+    `目前模型：${model.label}（門檻 注意 ${model.caution}／危險 ${model.danger}）`;
+  document.getElementById("fd-event-info").textContent =
+    `事件車：① ${ev.a_id} × ② ${ev.b_id}｜${ev.type_text}`;
+
+  // 此刻兩台事件車在三個模型下的機率（目前模型那欄醒目）
+  const rowOf = idx => ev.frames[k].find(row => row[c.vid] === idx);
+  const nowRows = data.models.map(m => ({
+    cur: m.key === model.key,
+    cells: [m.short, ...[ev.a, ev.b].map(idx => {
+      const row = rowOf(idx);
+      if (!row) return "—";
+      const lv = row[c["lv_" + m.key]];
+      return { text: `${row[c["p_" + m.key]].toFixed(4)} ${LIVE_LEVEL_NAME[lv]}`, color: LIVE_LEVEL_COLOR[lv] };
+    })]
+  }));
+  fdTable(document.getElementById("fd-now-table"), ["模型", "① " + ev.a_id, "② " + ev.b_id], nowRows);
+
+  // 事件前 3 秒內：最高危險機率、提前幾秒警示
+  const sumRows = data.models.map(m => {
+    const s = ev.summary[m.key];
+    return {
+      cur: m.key === model.key,
+      cells: [m.short, m.danger.toFixed(2), s.max_p.toFixed(4),
+              { text: fdLeadText(s), cls: s.caught ? "hit" : "miss" }]
+    };
+  });
+  fdTable(document.getElementById("fd-sum-table"),
+          ["模型", "危險門檻", "最高危險機率", "提前警示"], sumRows);
+
+  // 控制列、狀態列
+  const rel = simT - ev.t_event;
+  const relText = (rel < 0 ? "事件前 " : "事件後 ") + Math.abs(rel).toFixed(1) + " s";
+  document.getElementById("playback-time").textContent =
+    `第 ${fd.event + 1} 件　${relText}　｜　${playback.speed}×`;
+  const range = document.getElementById("playback-range");
+  if (Number(range.value) !== step) range.value = String(step);
+  const status = document.getElementById("live-status");
+  status.textContent = "";
+  status.title = `${playback.speed}× = ${playback.speed} 倍真實車速（依 sim_time）；顏色＝${model.label}的等級（純模型）`;
+  status.style.color = "";
+  document.getElementById("live-stats-a").replaceChildren();
+  const conn = document.getElementById("live-conn-a");
+  conn.textContent = "離線重播（非即時）";
+  conn.className = "conn pb";
+  document.getElementById("live-sub-a").replaceChildren(...[
+    `目前模型 ${model.short}`, `畫面內 ${vehicles.length} 台`
+  ].map(text => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    return span;
+  }));
+}
+
+(function setupFdControls() {
+  document.getElementById("fd-prev").addEventListener("click", () => fdSelectEvent(fd.event - 1));
+  document.getElementById("fd-next").addEventListener("click", () => fdSelectEvent(fd.event + 1));
+})();
+
+function showPlaybackError(error) {
+  console.error("歷史回放失敗：", error);
+  const status = document.getElementById("live-status");
+  status.textContent = "無法載入錄製資料：" + error.message;
+  status.style.color = "#f87171";
+}
+
+// ===== 成果展示模式：畫 showcase.json（#22，11/28）=====
+// 資料由 dashboard/make_showcase.py 產生（數字來源寫在該檔與每張圖下方）。不用外部圖表函式庫。
+// 配色（深色底）：藍 = 錯開送／本系統、橘 = 同一瞬間全送、青 = MEC 處理／網路來回、灰 = 傳統規則
+const SC = {   // 11/29：橘、青與簡報一致
+  blue: "#338ced", orange: "#FF8A3D", aqua: "#2DD4BF", gray: "#8796ab",
+  grid: "#1F3350", axis: "#3E5679", text: "#E8F0FA", muted: "#93A7C2", surface: "#0F1C31"
+};
+let scInfoSeq = 0;
+
+// 區塊標題＋ⓘ（說明文字點開才出現）
+function scHeading(box, title, notes) {
+  const h3 = scEl("h3", {}, box, title);
+  const texts = notes.filter(Boolean);
+  if (!texts.length) return;
+  const id = "sc-info-" + (++scInfoSeq);
+  scEl("button", { type: "button", class: "info", "aria-controls": id, "aria-expanded": "false", title: "說明" }, h3, "i");
+  const pop = scEl("div", { id, class: "info-pop", hidden: "" }, box);
+  for (const t of texts) scEl("p", { class: "sc-note" }, pop, t);
+}
+const SC_STYLE = {
+  "spread":     { color: SC.blue,   dash: null },
+  "spread-p95": { color: SC.blue,   dash: "6 4" },
+  "burst":      { color: SC.orange, dash: null },
+  "mec":        { color: SC.aqua,   dash: null }
+};
+let showcaseData = null;
+
+function scEl(tag, attrs = {}, parent = null, text = null) {
+  const svgTags = ["svg", "g", "line", "path", "rect", "circle", "text", "defs", "pattern", "title"];
+  const el = svgTags.includes(tag)
+    ? document.createElementNS(LIVE_SVG_NS, tag)
+    : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== null && v !== undefined) el.setAttribute(k, v);
+  }
+  if (text !== null) el.textContent = text;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+
+function scFmt(v, unit = "") {
+  return (Math.abs(v) < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(2) : v.toFixed(1)) + unit;
+}
+
+// 浮動提示：rows = [[顏色, 文字], …]
+function scTipShow(event, title, rows) {
+  const tip = document.getElementById("sc-tip");
+  tip.replaceChildren();
+  scEl("div", { style: "font-weight:bold;margin-bottom:2px" }, tip, title);
+  for (const [color, text] of rows) {
+    const d = scEl("div", {}, tip);
+    if (color) scEl("span", { class: "sw", style: color.startsWith("url") ? "" : `background:${color}` }, d);
+    d.appendChild(document.createTextNode(text));
+  }
+  tip.style.display = "block";
+  const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px";
+  tip.style.top = (event.clientY + 14) + "px";
+}
+function scTipHide() { document.getElementById("sc-tip").style.display = "none"; }
+function scHover(target, title, rows) {
+  target.style.cursor = "default";
+  target.addEventListener("mousemove", e => scTipShow(e, title, rows));
+  target.addEventListener("mouseleave", scTipHide);
+}
+
+function scLegend(parent, items) {
+  const box = scEl("div", { class: "sc-legend" }, parent);
+  for (const it of items) {
+    const span = scEl("span", {}, box);
+    const style = it.box
+      ? (it.hatch
+          ? `background: repeating-linear-gradient(135deg, ${it.color} 0 2px, transparent 2px 5px); outline: 1px solid ${it.color}; outline-offset: -1px;`
+          : `background:${it.color}`)
+      : `border-top-color:${it.color};` + (it.dash ? "border-top-style:dashed;" : "");
+    scEl("i", { class: it.box ? "box" : null, style }, span);
+    span.appendChild(document.createTextNode(it.label));
+  }
+}
+
+function scTable(parent, head, rows, summary = "看數字表") {
+  const det = scEl("details", {}, parent);
+  scEl("summary", {}, det, summary);
+  const t = scEl("table", { class: "sc-table" }, det);
+  const hr = t.insertRow();
+  for (const h of head) scEl("th", {}, hr, h);
+  for (const r of rows) {
+    const tr = t.insertRow();
+    for (const c of r) scEl("td", {}, tr, String(c));
+  }
+}
+
+// 上方兩角圓、底部貼齊基準線的長條（垂直）
+function scBarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+// 右邊兩角圓、左邊貼齊基準線的長條（水平）
+function scHBarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, h / 2, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+
+// ① 召回：並排長條（模型 vs 規則），y 0–100%
+function scRecallChart(parent, recall) {
+  const wrap = scEl("div", { class: "sc-chart" }, parent);
+  scEl("h4", {}, wrap, recall.title);
+  scLegend(wrap, [
+    { label: recall.series.model, color: SC.blue, box: true },
+    { label: recall.series.rule, color: SC.gray, box: true }
+  ]);
+  const W = 600, H = 300, m = { l: 52, r: 16, t: 24, b: 52 };
+  const svg = scEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": recall.title }, wrap);
+  const ph = H - m.t - m.b, pw = W - m.l - m.r;
+  const y = v => m.t + ph * (1 - v / 100);
+  for (let v = 0; v <= 100; v += 20) {
+    scEl("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? SC.grid : SC.axis, "stroke-width": 1 }, svg);
+    scEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: SC.muted }, svg, v + "%");
+  }
+  scEl("text", { x: 14, y: m.t + ph / 2, "text-anchor": "middle", "font-size": 12, fill: SC.muted,
+    transform: `rotate(-90 14 ${m.t + ph / 2})` }, svg, "召回（%）");
+  const gw = pw / recall.groups.length, bw = 70, gap = 2;
+  recall.groups.forEach((g, i) => {
+    const cx = m.l + gw * (i + 0.5);
+    [["model", SC.blue, -1], ["rule", SC.gray, 0]].forEach(([key, color, k]) => {
+      const x = cx + k * (bw + gap) + (k === 0 ? gap / 2 : -gap / 2);
+      const v = g[key];
+      const bar = scEl("path", { d: scBarPath(x, y(v), bw, y(0) - y(v)), fill: color }, svg);
+      scEl("text", { x: x + bw / 2, y: y(v) - 7, "text-anchor": "middle", "font-size": 15,
+        "font-weight": "bold", fill: SC.text }, svg, v.toFixed(1) + "%");
+      scHover(bar, `${g.label}（${g.events.toLocaleString()} 件）`, [
+        [SC.blue, `${recall.series.model}：${g.model.toFixed(1)}%`],
+        [SC.gray, `${recall.series.rule}：${g.rule.toFixed(1)}%`]
+      ]);
+    });
+    scEl("text", { x: cx, y: H - m.b + 22, "text-anchor": "middle", "font-size": 14, fill: SC.text }, svg, g.label);
+    scEl("text", { x: cx, y: H - m.b + 40, "text-anchor": "middle", "font-size": 12, fill: SC.muted },
+      svg, `注意等級危險事件 ${g.events.toLocaleString()} 件`);
+  });
+}
+
+// ② 折線：x = 車數（線性），每張圖一個 y 軸
+function scLineChart(parent, xinfo, chart) {
+  const wrap = scEl("div", { class: "sc-chart" }, parent);
+  scEl("h4", {}, wrap, chart.title);
+  scLegend(wrap, chart.series.map(s => ({ label: s.label, color: SC_STYLE[s.style].color, dash: SC_STYLE[s.style].dash })));
+  const W = 600, H = 330, m = { l: 52, r: 132, t: 16, b: 48 };
+  const svg = scEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": chart.title }, wrap);
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const xs = xinfo.values, xMax = 80;
+  const x = v => m.l + pw * v / xMax;
+  const y = v => m.t + ph * (1 - v / chart.y_max);
+  const step = chart.y_max <= 10 ? 1 : 20;
+  for (let v = 0; v <= chart.y_max + 1e-9; v += step) {
+    scEl("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: v ? SC.grid : SC.axis, "stroke-width": 1 }, svg);
+    scEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: SC.muted }, svg, String(v));
+  }
+  for (const v of xs) {
+    scEl("line", { x1: x(v), x2: x(v), y1: y(0), y2: y(0) + 4, stroke: SC.axis }, svg);
+    scEl("text", { x: x(v), y: y(0) + 18, "text-anchor": "middle", "font-size": 12, fill: SC.muted }, svg, String(v));
+  }
+  scEl("text", { x: m.l + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": 12, fill: SC.muted },
+    svg, `${xinfo.label}（${xinfo.unit}）`);
+  scEl("text", { x: 14, y: m.t + ph / 2, "text-anchor": "middle", "font-size": 12, fill: SC.muted,
+    transform: `rotate(-90 14 ${m.t + ph / 2})` }, svg, `${chart.y_label}（${chart.y_unit}）`);
+
+  const cross = scEl("line", { y1: m.t, y2: y(0), stroke: SC.axis, "stroke-width": 1, visibility: "hidden" }, svg);
+  for (const s of chart.series) {
+    const st = SC_STYLE[s.style];
+    const d = s.values.map((v, i) => `${i ? "L" : "M"}${x(xs[i]).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    scEl("path", { d, fill: "none", stroke: st.color, "stroke-width": 2, "stroke-dasharray": st.dash,
+      "stroke-linejoin": "round" }, svg);
+    s.values.forEach((v, i) => scEl("circle", { cx: x(xs[i]), cy: y(v), r: 4, fill: st.color,
+      stroke: SC.surface, "stroke-width": 2 }, svg));
+  }
+  // 線尾直接標名稱與最後一點的值（文字用文字色，前面一小段線代表系列）；太近就往下推
+  const ends = chart.series.map(s => ({ s, y: y(s.values[s.values.length - 1]) })).sort((a, b) => a.y - b.y);
+  const gapY = 30, maxY = y(0) - 8;
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + gapY);
+  if (ends.length && ends[ends.length - 1].y > maxY) {          // 推到 x 軸下面了 → 從底部往上排
+    ends[ends.length - 1].y = maxY;
+    for (let i = ends.length - 2; i >= 0; i--) ends[i].y = Math.min(ends[i].y, ends[i + 1].y - gapY);
+  }
+  const lx = x(xs[xs.length - 1]) + 10;
+  for (const e of ends) {
+    const st = SC_STYLE[e.s.style], last = e.s.values[e.s.values.length - 1];
+    scEl("line", { x1: lx, x2: lx + 12, y1: e.y, y2: e.y, stroke: st.color, "stroke-width": 2, "stroke-dasharray": st.dash ? "3 2" : null }, svg);
+    scEl("text", { x: lx + 16, y: e.y - 2, "font-size": 12, fill: SC.text }, svg, e.s.short || e.s.label);
+    scEl("text", { x: lx + 16, y: e.y + 12, "font-size": 12, fill: SC.text, "font-weight": "bold" }, svg,
+      `${xs[xs.length - 1]} 台：${scFmt(last, " ms")}`);
+  }
+  // 每個車數一條感應區：十字線＋提示列出所有系列
+  xs.forEach((xv, i) => {
+    const left = i ? (x(xs[i - 1]) + x(xv)) / 2 : m.l;
+    const right = i < xs.length - 1 ? (x(xv) + x(xs[i + 1])) / 2 : m.l + pw;
+    const hit = scEl("rect", { x: left, y: m.t, width: right - left, height: ph, fill: "transparent" }, svg);
+    const rows = chart.series.map(s => [SC_STYLE[s.style].color, `${s.label}：${scFmt(s.values[i], " ms")}`]);
+    hit.addEventListener("mousemove", ev => {
+      cross.setAttribute("x1", x(xv)); cross.setAttribute("x2", x(xv));
+      cross.setAttribute("visibility", "visible");
+      scTipShow(ev, `${xv} 台車同時在路口`, rows);
+    });
+    hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); scTipHide(); });
+  });
+}
+
+// ③ 橫條：每個地點兩條（網路來回實測、端到端；估計值用斜線）
+function scCloudChart(parent, sec) {
+  const wrap = scEl("div", { class: "sc-chart" }, parent);
+  scEl("h4", {}, wrap, "把推論放在哪裡：網路來回與端到端延遲");
+  scLegend(wrap, [
+    { label: "網路來回（實測）", color: SC.aqua, box: true },
+    { label: "端到端（實測）", color: SC.blue, box: true },
+    { label: "端到端（估計）", color: SC.blue, box: true, hatch: true }
+  ]);
+  const W = 1300, rowH = 62, m = { l: 210, r: 190, t: 10, b: 40 };
+  const H = m.t + rowH * sec.rows.length + m.b;
+  const svg = scEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "MEC 與公有雲延遲比較" }, wrap);
+  const defs = scEl("defs", {}, svg);
+  const pat = scEl("pattern", { id: "sc-hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse",
+    patternTransform: "rotate(45)" }, defs);
+  scEl("rect", { width: 7, height: 7, fill: "rgba(51,140,237,0.18)" }, pat);
+  scEl("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: SC.blue, "stroke-width": 3 }, pat);
+  const pw = W - m.l - m.r, xMax = 90;
+  const x = v => m.l + pw * v / xMax;
+  const yb = m.t + rowH * sec.rows.length;
+  for (let v = 0; v <= xMax; v += 10) {
+    scEl("line", { x1: x(v), x2: x(v), y1: m.t, y2: yb, stroke: v ? SC.grid : SC.axis }, svg);
+    scEl("text", { x: x(v), y: yb + 18, "text-anchor": "middle", "font-size": 12, fill: SC.muted }, svg, String(v));
+  }
+  scEl("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle", "font-size": 12, fill: SC.muted }, svg, "延遲（ms）");
+  sec.rows.forEach((r, i) => {
+    const y0 = m.t + rowH * i + 10, bh = 19;
+    scEl("text", { x: m.l - 12, y: y0 + bh + 6, "text-anchor": "end", "font-size": 15, fill: SC.text,
+      "font-weight": i === 0 ? "bold" : null }, svg, r.place);
+    const b1 = scEl("path", { d: scHBarPath(x(0), y0, Math.max(x(r.rtt_ms) - x(0), 2), bh), fill: SC.aqua }, svg);
+    scEl("text", { x: x(r.rtt_ms) + 8, y: y0 + 14, "font-size": 13, fill: SC.text }, svg, `網路來回 ${r.rtt_ms} ms`);
+    const b2 = scEl("path", { d: scHBarPath(x(0), y0 + bh + 2, Math.max(x(r.e2e_ms) - x(0), 2), bh),
+      fill: r.e2e_estimated ? "url(#sc-hatch)" : SC.blue,
+      stroke: r.e2e_estimated ? SC.blue : null, "stroke-width": r.e2e_estimated ? 1 : null }, svg);
+    scEl("text", { x: x(r.e2e_ms) + 8, y: y0 + bh + 17, "font-size": 13, fill: SC.text, "font-weight": "bold" },
+      svg, `端到端 ${r.e2e_text}`);
+    const rows = [[SC.aqua, `網路來回（實測）：${r.rtt_ms} ms`],
+                  [SC.blue, `端到端：${r.e2e_text}`]];
+    scHover(b1, r.place, rows);
+    scHover(b2, r.place, rows);
+  });
+}
+
+function renderShowcase(data) {
+  const body = document.getElementById("showcase-body");
+  body.replaceChildren();
+  const sec = id => data.sections.find(s => s.id === id);
+
+  const acc = sec("accuracy");
+  if (acc) {
+    const box = scEl("div", { class: "sc-section" }, body);
+    scHeading(box, acc.title, []);
+    const row = scEl("div", { class: "sc-row" }, box);
+    scRecallChart(row, acc.recall);
+    const cards = scEl("div", { class: "sc-cards" }, row);
+    for (const c of acc.cards) {
+      const card = scEl("div", { class: "sc-card" }, cards);
+      scEl("div", { class: "lbl" }, card, c.label);
+      scEl("div", { class: "val" }, card, c.value);
+      scEl("div", { class: "det" }, card, c.detail);
     }
+    scEl("p", { class: "sc-source" }, box, acc.source);
+  }
 
-    const data = await loadLocalMonitorData();
+  const load = sec("load");
+  if (load) {
+    const box = scEl("div", { class: "sc-section" }, body);
+    scHeading(box, load.title, [
+      load.note,
+      load.axis_note || ""]);
+    const row = scEl("div", { class: "sc-row" }, box);
+    for (const ch of load.charts) scLineChart(row, load.x, ch);
+    const keys = [];
+    for (const ch of load.charts) for (const s of ch.series)
+      if (!keys.some(k => k.key === s.key)) keys.push(s);
+    scTable(box, ["車數（台）", ...keys.map(s => s.label + "（ms）")],
+      load.x.values.map((v, i) => [v, ...keys.map(s => s.values[i])]));
+    scEl("p", { class: "sc-source" }, box, load.source);
+  }
 
-    if (!stillActive()) {
-      return "skipped: mode changed";
-    }
+  const cloud = sec("cloud");
+  if (cloud) {
+    const box = scEl("div", { class: "sc-section" }, body);
+    scHeading(box, cloud.title, [cloud.note]);
+    scCloudChart(box, cloud);
+    scTable(box, ["放在哪", "網路來回（實測）", "端到端"],
+      cloud.rows.map(r => [r.place, r.rtt_ms + " ms", r.e2e_text]));
+    scEl("p", { class: "sc-source" }, box, cloud.source);
+  }
+}
 
-    applyLiveMonitorSnapshot(data);
-
-    return "updated: live monitor snapshot";
-
+async function initializeShowcase() {
+  if (showcaseData) return;                      // 靜態資料，載一次就好
+  const body = document.getElementById("showcase-body");
+  try {
+    const response = await fetch("./showcase.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    renderShowcase(data);
+    showcaseData = data;
   } catch (error) {
-    if (stillActive()) {
-      showLiveMonitorReadError();
+    console.error("成果展示載入失敗：", error);
+    const p = document.createElement("p");
+    p.className = "note";
+    p.style.color = "#f87171";
+    p.textContent = "無法載入成果展示資料（./showcase.json）：" + error.message;
+    body.replaceChildren(p);
+  }
+}
+
+// ===== 即時模式：控制 VM2 sender 的按鈕列（#23，11/28）=====
+// 面板 → 匯聚服務 /api/sender/... → VM2 sender-ctl（192.168.113.132:5020）。只有固定預設。
+const SENDER_POLL_MS = 2000;
+const SENDER_SHORT = { live03: "現場 SUMO（車少）", live10: "現場 SUMO（原車流）", replay: "重播車流" };
+let senderPollTimer = null;
+let senderPollBusy = false;
+let senderActing = false;      // 按下按鈕、等回應中
+
+function senderButtons() {
+  return [...document.querySelectorAll("#sender-controls button")];
+}
+
+function fmtElapsed(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? `${h} 小時 ` : "") + (h || m ? `${m} 分 ` : "") + `${s} 秒`;
+}
+
+function senderNodeText(node, info) {
+  if (!info) return `${node} —`;
+  if (!info.alive) return `${node} 已結束`;
+  const p = info.progress;
+  if (!p) return `${node} 等第一筆進度（每 30 秒更新）`;
+  return `${node} ${p.vehicles} 台 ${p.speed.toFixed(2)}×`;
+}
+
+function setSenderText(text, color, manual = "", hint = "") {
+  const el = document.getElementById("sender-status");
+  el.textContent = text;
+  el.style.color = color || "";
+  document.getElementById("sender-manual").textContent = manual;
+  document.getElementById("sender-hint").textContent = hint;
+}
+
+function renderSender(st) {
+  const name = st.preset_short || SENDER_SHORT[st.preset] || st.preset;
+  let text;
+  if (st.running) {
+    text = `目前：${name}｜已跑 ${fmtElapsed(st.elapsed_s)}｜` +
+           ["A", "B"].map(n => senderNodeText(n, st.senders?.[n])).join("｜");
+  } else if (st.preset) {
+    text = `${name} 已自己結束（${fmtElapsed(st.elapsed_s)} 前啟動）`;
+  } else {
+    text = st.manual?.length ? "目前沒有用按鈕啟動的 sender" : "目前沒有 sender";
+  }
+  if (st.busy) text += "（另一個啟動／停止正在進行）";
+  const manual = st.manual?.length
+    ? `｜有在終端機手動啟動的 sender（${st.manual.map(m => m.intersection || "?").join("、")}；按停止會一起停掉）`
+    : "";
+  const hint = st.running && st.elapsed_s < 30 ? "｜車輛約 10–20 秒後出現" : "";
+  setSenderText(text, "", manual, hint);
+  for (const b of senderButtons()) {
+    b.classList.toggle("active", st.running && b.dataset.senderPreset === st.preset);
+    b.disabled = senderActing || !!st.busy;
+  }
+}
+
+async function senderFetch(path, method) {
+  const response = await fetch(path, { method, cache: "no-store" });
+  let body = null;
+  try { body = await response.json(); } catch (e) { /* 不是 JSON */ }
+  if (!response.ok) {
+    const err = new Error(body?.detail || ("HTTP " + response.status));
+    err.body = body;
+    err.httpStatus = response.status;
+    throw err;
+  }
+  return body;
+}
+
+function senderErrorText(error) {
+  // 502／503：匯聚服務連不到 VM2 的 sender-ctl（或沒設定權杖）
+  if (error.httpStatus === 502 || error.httpStatus === 503 || !error.httpStatus) {
+    return "sender 控制服務連不上：" + error.message;
+  }
+  return error.message;
+}
+
+async function pollSenderOnce() {
+  if (senderPollBusy || senderActing) return;
+  senderPollBusy = true;
+  try {
+    const st = await senderFetch("./api/sender/status", "GET");
+    if (dashboardMode === "live" && !senderActing) renderSender(st);
+  } catch (error) {
+    if (dashboardMode === "live" && !senderActing) {
+      setSenderText(senderErrorText(error), "#f87171");
+      for (const b of senderButtons()) { b.disabled = false; b.classList.remove("active"); }
     }
-
-    console.error("Live monitor polling failed:", error);
-
-    return "error: local snapshot unavailable";
-
   } finally {
-    localMonitorPollInProgress = false;
+    senderPollBusy = false;
   }
 }
-function startLocalMonitorPolling() {
-  if (window.dashboardLocalPollTimer) {
-    clearInterval(window.dashboardLocalPollTimer);
+
+async function senderAction(path, waitText) {
+  if (senderActing) return;
+  senderActing = true;
+  for (const b of senderButtons()) b.disabled = true;
+  setSenderText(waitText, "#e0f2fe");
+  try {
+    const st = await senderFetch(path, "POST");
+    senderActing = false;
+    renderSender(st);
+  } catch (error) {
+    senderActing = false;
+    const tail = error.body?.log_tail;
+    const tailText = tail ? "｜log：" + Object.entries(tail)
+      .map(([n, lines]) => `${n}：${(lines || []).slice(-3).join(" / ")}`).join("；") : "";
+    setSenderText((error.httpStatus === 409 ? "" : "失敗：") + senderErrorText(error) + tailText, "#f87171");
+    for (const b of senderButtons()) b.disabled = false;
+    console.error("sender 控制失敗：", error);
+    return;
+  } finally {
+    senderActing = false;
   }
+  await pollSenderOnce();                        // 成功後立刻再刷新一次
+}
 
-  window.dashboardLocalPollTimer = setInterval(() => {
-    const panel = document.getElementById(
-      "local-monitor-panel"
-    );
+function startSenderPolling() {
+  stopSenderPolling();
+  pollSenderOnce();
+  senderPollTimer = setInterval(pollSenderOnce, SENDER_POLL_MS);
+}
 
-    if (panel && panel.style.display !== "none") {
-      pollLocalMonitorOnce().catch(error => {
-        console.error("本機監控自動輪詢失敗：", error);
-      });
+function stopSenderPolling() {
+  if (senderPollTimer) clearInterval(senderPollTimer);
+  senderPollTimer = null;
+}
+
+for (const b of document.querySelectorAll("#sender-controls button[data-sender-preset]")) {
+  b.addEventListener("click", () => {
+    const id = b.dataset.senderPreset;
+    senderAction(`./api/sender/start/${id}`,
+                 `正在啟動 ${SENDER_SHORT[id]}…（會先停掉正在跑的 sender，最多約 15 秒）`);
+  });
+}
+document.getElementById("sender-stop").addEventListener("click", () => {
+  senderAction("./api/sender/stop", "正在停止所有 sender…（最多約 13 秒）");
+});
+
+// ===== 單車視角（待處理 #24，11/29）=====
+// 點地圖上的一台車 →「這台車」大燈號；瀏覽器把選的車 POST 到匯聚服務 /api/focus，
+// 筆電 pico/bridge.py 每 0.2 秒 GET /api/focus，經 USB 讓 Pico 車機示意亮同一個燈。
+//   選取改變（或燈號等級改變）立刻送；有選車時每 1 秒再送一次（心跳）；取消選取送 level -1、vid null
+//   自動跟隨：鎖定下一台變成注意／危險的車；目前的車最後一次被警示後至少再跟 3 秒才換（同 bridge.py auto）
+//   選的車離開畫面（即時 5 秒沒資料＝匯聚服務已移除、回放該時刻沒有這台）→ 灰燈「已離開路口」，2 秒後取消選取
+const FOCUS_AUTO_KEY = "v2xFocusAuto";
+const FOCUS_STICKY_MS = 3000;
+const FOCUS_GONE_MS = 2000;
+const FOCUS_HEARTBEAT_MS = 1000;
+const focus = {
+  node: null, vid: null, mode: null,
+  auto: false,
+  lastAlertAt: 0,          // 目前這台最後一次是注意／危險的時間（performance.now()）
+  goneAt: null, goneTimer: null,
+  level: -1,               // 大燈號目前顯示的等級（＝送給 /api/focus 的 level）
+  sentKey: null
+};
+try { focus.auto = localStorage.getItem(FOCUS_AUTO_KEY) === "1"; } catch (error) { /* 用預設（關） */ }
+
+function focusSame(v) {
+  return focus.vid !== null && v.node === focus.node && String(v.vehicle_id) === focus.vid;
+}
+
+function focusPayload() {
+  return {
+    node: focus.vid === null ? null : focus.node,
+    vid: focus.vid,
+    level: focus.vid === null ? -1 : focus.level,
+    mode: focus.mode,
+    basis: focus.mode === "fdcompare" ? "model" : riskBasis,   // 協同對照本來就是純模型
+    auto: focus.auto
+  };
+}
+
+function focusSend(force = false) {
+  const body = focusPayload();
+  const key = JSON.stringify(body);
+  if (!force && key === focus.sentKey) return;
+  focus.sentKey = key;
+  fetch("./api/focus", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: key, keepalive: true
+  }).catch(error => console.warn("回報 /api/focus 失敗：", error));
+}
+
+function focusSelect(node, vid) {
+  focus.node = node;
+  focus.vid = String(vid);
+  focus.lastAlertAt = performance.now();     // 手動或剛換到的車，至少先跟 3 秒
+  focus.goneAt = null;
+  clearTimeout(focus.goneTimer);
+}
+
+// 取消選取（切模式、換錄製檔、點空白處、離開 2 秒後）；有選車才送 -1
+function focusClear() {
+  clearTimeout(focus.goneTimer);
+  focus.goneAt = null;
+  const had = focus.vid !== null;
+  focus.vid = null;
+  focus.node = null;
+  focus.level = -1;
+  renderFocusPanel(null);
+  if (had) focusSend();
+}
+
+// 每一格畫面都呼叫：vehicles 是這一刻所有路口的車（level 已依判斷依據算好）
+function focusUpdate(vehicles, mode) {
+  if (focus.mode !== mode) {
+    focus.mode = mode;
+    focus.sentKey = null;
+  }
+  const now = performance.now();
+  let cur = focus.vid === null ? null : vehicles.find(focusSame) ?? null;
+  if (cur && cur.level >= 1) focus.lastAlertAt = now;
+
+  if (focus.auto) {
+    const sticky = cur && now - focus.lastAlertAt < FOCUS_STICKY_MS;
+    if (!sticky) {
+      // 危險優先，其次注意；同等級留在同一個路口、再依車號，畫面才不會一直跳
+      const best = vehicles.filter(v => v.level >= 1 && !focusSame(v)).sort((a, b) =>
+        (b.level - a.level) || ((a.node === focus.node ? 0 : 1) - (b.node === focus.node ? 0 : 1)) ||
+        String(a.vehicle_id).localeCompare(String(b.vehicle_id)))[0];
+      if (best) {
+        focusSelect(best.node, best.vehicle_id);
+        cur = best;
+      }
     }
-  }, 1000);
+  }
+
+  if (focus.vid !== null && !cur) {
+    if (focus.goneAt === null) {
+      focus.goneAt = now;
+      const vid = focus.vid;
+      focus.goneTimer = setTimeout(() => {
+        if (focus.vid === vid && focus.goneAt !== null) focusClear();
+      }, FOCUS_GONE_MS);
+    }
+  } else if (focus.goneAt !== null) {
+    focus.goneAt = null;
+    clearTimeout(focus.goneTimer);
+  }
+  renderFocusPanel(cur);
+  if (focus.vid !== null) focusSend();
 }
 
-startLocalMonitorPolling();
-const replayPlayButton = document.getElementById("replay-play-btn");
-const replayPauseButton = document.getElementById("replay-pause-btn");
-
-if (!replayPlayButton || !replayPauseButton) {
-  throw new Error("Replay control buttons missing");
+function focusProbText(p) {
+  if (typeof p !== "number" || !Number.isFinite(p)) return null;
+  if (focus.mode === "fdcompare") return p.toFixed(4);         // 跟協同對照的表格一致
+  // 門檻多在 0.95 以上（A 兩條都 0.99）：0.9865 若只寫兩位會變 0.99、看起來像過門檻，所以高的寫四位
+  return p >= 0.95 ? p.toFixed(4) : p.toFixed(2);
 }
 
-replayPlayButton.addEventListener("click", () => {
-  try {
-    startHistoricalReplay();
-  } catch (error) {
-    console.error("Historical replay start failed:", error);
+function renderFocusPanel(cur) {
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const light = document.getElementById("focus-light");
+  const levelEl = document.getElementById("focus-level");
+  document.getElementById("focus-auto").checked = focus.auto;
+  document.getElementById("focus-auto-badge").hidden = !focus.auto;
+
+  let level = -1;
+  let levelText = "—";
+  let sub = focus.auto ? "等下一台變成注意／危險的車" : "點地圖上的一台車";
+  if (focus.vid !== null && !cur) {
+    levelText = "已離開";
+    sub = "這台車已離開路口";
+  } else if (cur) {
+    // 模型還沒輸出（risk_pred −1：剛進路口、視窗還沒滿）且規則也沒判 → 灰燈
+    const notReady = focus.mode !== "fdcompare" && !(cur.risk_pred >= 0) && !(cur.level >= 1);
+    level = notReady ? -1 : Math.max(0, Math.min(2, cur.level ?? 0));
+    levelText = notReady ? "等待中" : LIVE_LEVEL_NAME[level];
+    sub = notReady ? "模型還沒輸出" : (focus.auto ? "自動跟隨" : "點同一台或空白處取消");
+  }
+  focus.level = focus.vid === null ? -1 : level;
+  light.className = "fp-light" + (level >= 0 ? " lv" + level : "");
+  light.setAttribute("aria-label", "燈號：" + (level >= 0 ? LIVE_LEVEL_NAME[level] : "灰"));
+  levelEl.textContent = levelText;
+  levelEl.style.color = level >= 0 ? LIVE_LEVEL_COLOR[level] : "";
+  set("focus-sub", sub);
+
+  set("focus-vid", focus.vid ?? "—");
+  set("focus-node", focus.vid === null ? "—" : "路口 " + focus.node);
+  if (!cur) {
+    for (const id of ["focus-speed", "focus-prob", "focus-conflict"]) set(id, "—");
+  } else {
+    set("focus-speed", liveFixed(cur.speed * 3.6, 1, " km/h"));
+    const p = focusProbText(cur.danger_p);
+    set("focus-prob", p ?? "—");
+    const none = cur.conflict_with == null || cur.conflict_with === "" || liveNoConflict(cur);
+    set("focus-conflict", none ? LIVE_NO_CONFLICT_TEXT
+      : String(cur.conflict_with) + (typeof cur.rel_dist === "number" ? `（${cur.rel_dist.toFixed(1)} m）` : ""));
+  }
+  // 歷史回放（replay_live）的錄製檔不含機率：「危險機率」整列隱藏（11/29 使用者）；即時、協同對照照樣顯示
+  const hideProb = focus.mode === "replay" && !(cur && focusProbText(cur.danger_p) != null);
+  for (const id of ["focus-prob-dt", "focus-prob"]) document.getElementById(id).hidden = hideProb;
+  let basisText = "—";
+  if (focus.mode === "fdcompare") {
+    const m = fdModel();
+    basisText = m ? `${m.short}（危險門檻 ${m.danger.toFixed(2)}）` : "—";
+  } else if (focus.mode) {
+    basisText = RISK_BASIS_TEXT[riskBasis].short;
+  }
+  set("focus-basis", basisText);
+}
+
+// 目前模式下重畫一次（點選後不用等下一次輪詢）
+function focusRerender() {
+  if (dashboardMode === "live" && lastLiveData) renderLive(lastLiveData);
+  else if (dashboardMode === "playback") renderPlayback(true);
+}
+
+(function setupFocus() {
+  for (const node of ["A", "B"]) {
+    document.getElementById("live-map-" + node.toLowerCase()).addEventListener("click", event => {
+      if (dashboardMode !== "live" && dashboardMode !== "playback") return;
+      const g = event.target.closest("[data-vid]");
+      if (!g || (focus.vid === g.dataset.vid && focus.node === node)) {
+        focusClear();                            // 點空白處或同一台＝取消
+      } else {
+        focusSelect(node, g.dataset.vid);
+      }
+      focusRerender();
+    });
+  }
+  document.getElementById("focus-auto").addEventListener("change", event => {
+    focus.auto = event.target.checked;
+    try { localStorage.setItem(FOCUS_AUTO_KEY, focus.auto ? "1" : "0"); } catch (error) { /* 忽略 */ }
+    focusRerender();
+    if (focus.vid !== null) focusSend();
+    else renderFocusPanel(null);
+  });
+  // 心跳：有選車時每 1 秒再送一次，bridge.py 用 age_s 判斷分頁還開著
+  setInterval(() => { if (focus.vid !== null) focusSend(true); }, FOCUS_HEARTBEAT_MS);
+  // 關分頁：送一次取消（sendBeacon 在頁面卸載時也送得出去）
+  window.addEventListener("pagehide", () => {
+    if (focus.vid === null) return;
+    focus.vid = null;
+    const body = JSON.stringify(focusPayload());
+    if (!navigator.sendBeacon?.("./api/focus", new Blob([body], { type: "application/json" }))) {
+      fetch("./api/focus", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true });
+    }
+  });
+  renderFocusPanel(null);
+})();
+
+// ⓘ：點開／收起說明；點別的地方就收起來
+document.addEventListener("click", event => {
+  const button = event.target.closest(".info");
+  const open = [...document.querySelectorAll(".info[aria-expanded='true']")];
+  if (button) {
+    const pop = document.getElementById(button.getAttribute("aria-controls"));
+    const show = button.getAttribute("aria-expanded") !== "true";
+    for (const b of open) {
+      b.setAttribute("aria-expanded", "false");
+      document.getElementById(b.getAttribute("aria-controls")).hidden = true;
+    }
+    button.setAttribute("aria-expanded", String(show));
+    if (pop) pop.hidden = !show;
+    return;
+  }
+  if (event.target.closest(".info-pop")) return;
+  for (const b of open) {
+    b.setAttribute("aria-expanded", "false");
+    document.getElementById(b.getAttribute("aria-controls")).hidden = true;
   }
 });
 
-replayPauseButton.addEventListener("click", () => {
-  try {
-    pauseHistoricalReplay();
-  } catch (error) {
-    console.error("Historical replay pause failed:", error);
+for (const button of document.querySelectorAll("#basis-controls button[data-basis]")) {
+  button.addEventListener("click", () => setRiskBasis(button.dataset.basis));
+}
+renderBasisControls();
+
+// 即時／回放共用 live-panel，切換時換標題與說明
+const LIVE_PANEL_TEXT = {
+  live: {
+    title: "即時監控｜MEC 即時資料",
+    desc: "VM1 匯聚服務每 0.5 秒向兩個路口的 MEC App 拉取最新推論結果（/api/live）；" +
+          "畫面為路口中心 ±100 m（SUMO 座標）。「端到端」＝UE 經 5G 到 MEC 再回來的來回時間" +
+          "（VM2 sender 計時、最近 1000 筆）；「MEC 處理」＝MEC 內部特徵＋推論 T2+T3。" +
+          "「累計告警」＝這次啟動 sender 以來（按「▶ 現場 SUMO」會歸零）。點一台車看「這台車」；滑鼠移到車上可看細節。",
+    alerts: "最近警示（即時）"
+  },
+  playback: {
+    title: "歷史回放｜錄好的真實 MEC 推論結果（非即時）",
+    desc: "回放 record_live 錄下的 MEC /recent 全部推論結果，畫面與即時模式相同。" +
+          "時間軸用 SUMO sim_time，1× = 真實車速；錄製當時 sender 跟不上真實速度" +
+          "（A 約 0.16×、B 約 0.3×），所以即時模式的畫面其實是慢動作。" +
+          "「累計告警」＝回放開始到目前回放時間為止。點一台車看「這台車」；滑鼠移到車上可看細節。",
+    alerts: "最近警示（回放時間之前）"
   }
-});
+};
+
+function setLivePanelText(mode) {
+  const text = LIVE_PANEL_TEXT[mode];
+  document.getElementById("live-title").textContent = text.title;
+  document.getElementById("live-desc").textContent = text.desc;
+  document.getElementById("live-alerts-title").dataset.base = text.alerts;
+  renderBasisControls();
+  document.getElementById("playback-controls").style.display =
+    mode === "playback" ? "" : "none";
+  document.getElementById("sender-controls").style.display =
+    mode === "live" ? "" : "none";
+  // 兩種模式共用同一組 SVG／統計／警示表：切換時先清掉上一個模式留下的畫面
+  focusClear();
+  for (const node of ["A", "B"]) {
+    if (liveLayers[node]) liveLayers[node].replaceChildren();
+    for (const prefix of ["live-stats-", "risk-card-", "live-sub-", "live-conn-"]) {
+      document.getElementById(prefix + node.toLowerCase()).replaceChildren();
+    }
+  }
+  lastLiveData = null;
+  renderLiveAlerts([], "等待資料");
+  playback.shownStep = -1;
+  // 協同對照的版面只在回放模式且載入協同對照檔時；切去即時模式要還原
+  if (mode !== "playback" || playback.data?.kind !== "fd_compare") {
+    for (const id of ["fd-controls", "fd-side", "fd-caption"]) document.getElementById(id).style.display = "none";
+    for (const id of ["live-node-b", "live-legend", "live-alerts-title", "live-alerts", "playback-next-danger",
+                      "basis-controls", "risk-card-a"]) {
+      document.getElementById(id).style.display = "";
+    }
+    document.getElementById("live-title-a").textContent = "路口 A｜號誌十字路口";
+    document.getElementById("live-map-a").setAttribute("viewBox", FD_DEFAULT_VIEWBOX);
+  } else {
+    setFdLayout(true);
+    const ev = fdEvent();
+    if (ev) {
+      const [x0, y0, size] = ev.view;
+      document.getElementById("live-map-a").setAttribute("viewBox", `${x0} ${400 - y0 - size} ${size} ${size}`);
+    }
+  }
+}
 
 async function setDashboardMode(mode) {
-  const localPanel = document.getElementById("local-monitor-panel");
-  const replayPanel = document.getElementById("replay-panel");
-
-  const historyButton = document.getElementById("history-mode-btn");
-  const localButton = document.getElementById("local-mode-btn");
-  const replayButton = document.getElementById("replay-mode-btn");
-
-  const historyMain = document.querySelector("body > main");
+  // 三種模式：即時（MEC，開頁預設）、歷史回放、成果展示（showcase.json，11/28）。
+  // 「本機監控（模擬）」「歷史 UE 重播」兩個舊模式 11/27 拿掉（待處理 #21、#6）；
+  // 「歷史資料」（data.json）11/29 拿掉，連帶聯邦蒸餾比較卡片（待處理 #14）
+  const livePanel = document.getElementById("live-panel");
+  const liveButton = document.getElementById("live-mode-btn");
+  const playbackButton = document.getElementById("playback-mode-btn");
+  const showcaseButton = document.getElementById("showcase-mode-btn");
+  const showcasePanel = document.getElementById("showcase-panel");
   const status = document.querySelector("header .status");
 
-  if (
-    !localPanel || !replayPanel ||
-    !historyButton || !localButton || !replayButton ||
-    !historyMain || !status
-  ) {
+  if (!livePanel || !liveButton || !playbackButton || !showcaseButton ||
+      !showcasePanel || !status) {
     throw new Error("Dashboard mode elements missing");
   }
-
-  if (!["history", "local", "replay"].includes(mode)) {
+  if (!["live", "playback", "showcase"].includes(mode)) {
     throw new Error("Unknown dashboard mode: " + mode);
   }
 
-  if (dashboardModeSwitchInProgress) {
-    return "skipped: mode switching";
+  const previousMode = dashboardMode;
+  dashboardMode = mode;
+  if (mode !== "playback") pausePlayback();      // 切出回放就停止播放
+  if (mode !== "live" && mode !== "playback") focusClear();   // 成果展示沒有單車視角
+  if ((mode === "live" || mode === "playback") && mode !== previousMode) {
+    setLivePanelText(mode);
   }
 
-  dashboardModeSwitchInProgress = true;
-  dashboardModeEpoch++;
-
-  const buttons = [
-    historyButton, localButton, replayButton
-  ];
-
-  buttons.forEach(button => {
-    button.disabled = true;
-  });
-
-  try {
-  // Load data before switching the visible mode.
-  if (mode === "history") {
-    await loadDashboardData();
-  }
-
-  if (mode === "local") {
-    try {
-      await initializeLiveMaps();
-    } catch (error) {
-      console.warn("Map unavailable:", error);
-    }
-
-    try {
-      const data = await loadLocalMonitorData();
-      applyLiveMonitorSnapshot(data);
-    } catch (error) {
-      showLiveMonitorReadError();
-      console.error("Initial snapshot failed:", error);
-    }
-  }
-
-  if (mode === "replay") {
-    await initializeHistoricalReplay();
+  if (mode === "live") {
+    await pollLiveOnce();
+    startLivePolling();
+    startSenderPolling();                        // sender 狀態每 2 秒（只在即時模式，#23）
   } else {
-    stopHistoricalReplayTimer();
+    stopLivePolling();                           // 切進回放（或其他模式）就停止即時輪詢
+    stopSenderPolling();
   }
 
-  historyMain.style.display = mode === "history" ? "" : "none";
-  localPanel.style.display = mode === "local" ? "block" : "none";
-  replayPanel.style.display = mode === "replay" ? "block" : "none";
+  if (mode === "playback") {
+    livePanel.style.display = "block";           // 先顯示面板，載入中的訊息才看得到
+    try {
+      await initializePlayback(document.getElementById("playback-file").value);
+    } catch (error) {
+      showPlaybackError(error);
+    }
+  }
 
-  historyButton.classList.toggle("active", mode === "history");
-  localButton.classList.toggle("active", mode === "local");
-  replayButton.classList.toggle("active", mode === "replay");
+  if (mode !== "showcase") scTipHide();
+  if (mode === "showcase") {
+    livePanel.style.display = "none";            // 先切畫面，載入中的訊息才看得到
+    showcasePanel.style.display = "block";
+    await initializeShowcase();
+  }
 
-  if (mode === "local" && localMonitorReadFailed) {
+  livePanel.style.display = mode === "live" || mode === "playback" ? "block" : "none";
+  showcasePanel.style.display = mode === "showcase" ? "block" : "none";
+
+  liveButton.classList.toggle("active", mode === "live");
+  playbackButton.classList.toggle("active", mode === "playback");
+  showcaseButton.classList.toggle("active", mode === "showcase");
+
+  if (mode === "live") {
     status.textContent =
-      "\u8cc7\u6599\u4f86\u6e90\uff1a\u76e3\u63a7\u5feb\u7167\u8b80\u53d6\u5931\u6557";
+      "資料來源：MEC 即時資料（VM1 匯聚服務，經 Kong）";
   }
 
-  if (mode === "replay") {
-    status.textContent =
-      "資料來源：歷史 UE 推論紀錄（非 VM 即時資料）";
+  if (mode === "playback") {
+    status.textContent = playbackSourceText();
   }
-  } finally {
-    dashboardModeSwitchInProgress = false;
 
-    buttons.forEach(button => {
-      button.disabled = false;
-    });
+  if (mode === "showcase") {
+    status.textContent = "資料來源：成果展示（靜態資料 showcase.json，不需即時連線）";
   }
 }
 
-const historyModeButton =
-  document.getElementById("history-mode-btn");
+const liveModeButton =
+  document.getElementById("live-mode-btn");
 
-const localModeButton =
-  document.getElementById("local-mode-btn");
+const playbackModeButton =
+  document.getElementById("playback-mode-btn");
 
-const replayModeButton =
-  document.getElementById("replay-mode-btn");
+const showcaseModeButton =
+  document.getElementById("showcase-mode-btn");
 
-historyModeButton.disabled = false;
-localModeButton.disabled = false;
-replayModeButton.disabled = false;
+liveModeButton.disabled = false;
+playbackModeButton.disabled = false;
+showcaseModeButton.disabled = false;
 
-historyModeButton.addEventListener("click", () => {
-  setDashboardMode("history").catch(error => {
-    console.error("切換歷史資料失敗：", error);
+showcaseModeButton.addEventListener("click", () => {
+  setDashboardMode("showcase").catch(error => {
+    console.error("切換成果展示失敗：", error);
   });
 });
 
-localModeButton.addEventListener("click", () => {
-  setDashboardMode("local").catch(error => {
-    console.error("切換本機監控失敗：", error);
+playbackModeButton.addEventListener("click", () => {
+  setDashboardMode("playback").catch(error => {
+    console.error("切換歷史回放失敗：", error);
   });
 });
 
-replayModeButton.addEventListener("click", () => {
-  setDashboardMode("replay").catch(error => {
-    console.error("Historical replay mode failed:", error);
+liveModeButton.addEventListener("click", () => {
+  setDashboardMode("live").catch(error => {
+    console.error("切換即時模式失敗：", error);
   });
 });
 
-historyModeButton.classList.add("active");
-
-loadDashboardData();
+// 開頁預設「即時（MEC）」（11/29；原本預設的「歷史資料」已拿掉。模式不記在 localStorage）
+setDashboardMode("live").catch(error => {
+  console.error("開頁進入即時模式失敗：", error);
+});
 </script>
 
-<script src="./federation_control.js"></script>
-<script src="./federation_ui.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

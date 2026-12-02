@@ -1,0 +1,472 @@
+[
+  {
+    "round": 1,
+    "danger_threshold": {
+      "caution": 0.72,
+      "danger": 0.98
+    },
+    "val": {
+      "macro_f1": 0.5100756996224359,
+      "accuracy": 0.8575203117775282,
+      "per_class": {
+        "safe": {
+          "precision": 0.8773,
+          "recall": 0.98,
+          "f1": 0.9258,
+          "support": 12973
+        },
+        "caution": {
+          "precision": 0.1679,
+          "recall": 0.0401,
+          "f1": 0.0648,
+          "support": 1669
+        },
+        "danger": {
+          "precision": 0.8105,
+          "recall": 0.4044,
+          "f1": 0.5396,
+          "support": 497
+        }
+      },
+      "danger_recall": 0.4044,
+      "confusion": [
+        [
+          12714,
+          229,
+          30
+        ],
+        [
+          1585,
+          67,
+          17
+        ],
+        [
+          193,
+          103,
+          201
+        ]
+      ]
+    },
+    "cross": {
+      "macro_f1": 0.37177682976248655,
+      "accuracy": 0.676542114138635,
+      "per_class": {
+        "safe": {
+          "precision": 0.975,
+          "recall": 0.6951,
+          "f1": 0.8116,
+          "support": 52360
+        },
+        "caution": {
+          "precision": 0.1488,
+          "recall": 0.164,
+          "f1": 0.156,
+          "support": 2165
+        },
+        "danger": {
+          "precision": 0.0819,
+          "recall": 0.7519,
+          "f1": 0.1477,
+          "support": 1810
+        }
+      },
+      "danger_recall": 0.7519,
+      "confusion": [
+        [
+          36397,
+          1882,
+          14081
+        ],
+        [
+          632,
+          355,
+          1178
+        ],
+        [
+          300,
+          149,
+          1361
+        ]
+      ]
+    },
+    "raw_bytes": 24000,
+    "wire_bytes": 32000,
+    "duration_s": 53.03491973876953
+  },
+  {
+    "round": 2,
+    "danger_threshold": {
+      "caution": 0.7,
+      "danger": 0.99
+    },
+    "val": {
+      "macro_f1": 0.5054567772792214,
+      "accuracy": 0.8580487482660678,
+      "per_class": {
+        "safe": {
+          "precision": 0.8768,
+          "recall": 0.9811,
+          "f1": 0.926,
+          "support": 12973
+        },
+        "caution": {
+          "precision": 0.1878,
+          "recall": 0.0443,
+          "f1": 0.0717,
+          "support": 1669
+        },
+        "danger": {
+          "precision": 0.8246,
+          "recall": 0.3783,
+          "f1": 0.5186,
+          "support": 497
+        }
+      },
+      "danger_recall": 0.3783,
+      "confusion": [
+        [
+          12728,
+          216,
+          29
+        ],
+        [
+          1584,
+          74,
+          11
+        ],
+        [
+          205,
+          104,
+          188
+        ]
+      ]
+    },
+    "cross": {
+      "macro_f1": 0.352059052484697,
+      "accuracy": 0.6507854797195349,
+      "per_class": {
+        "safe": {
+          "precision": 0.9765,
+          "recall": 0.6672,
+          "f1": 0.7928,
+          "support": 52360
+        },
+        "caution": {
+          "precision": 0.0945,
+          "recall": 0.1478,
+          "f1": 0.1153,
+          "support": 2165
+        },
+        "danger": {
+          "precision": 0.0819,
+          "recall": 0.7768,
+          "f1": 0.1481,
+          "support": 1810
+        }
+      },
+      "danger_recall": 0.7768,
+      "confusion": [
+        [
+          34936,
+          2922,
+          14502
+        ],
+        [
+          581,
+          320,
+          1264
+        ],
+        [
+          258,
+          146,
+          1406
+        ]
+      ]
+    },
+    "raw_bytes": 24000,
+    "wire_bytes": 32000,
+    "duration_s": 95.32474184036255
+  },
+  {
+    "round": 3,
+    "danger_threshold": {
+      "caution": 0.6,
+      "danger": 0.98
+    },
+    "val": {
+      "macro_f1": 0.5279124945632413,
+      "accuracy": 0.8587092938767422,
+      "per_class": {
+        "safe": {
+          "precision": 0.8797,
+          "recall": 0.9781,
+          "f1": 0.9263,
+          "support": 12973
+        },
+        "caution": {
+          "precision": 0.2127,
+          "recall": 0.0581,
+          "f1": 0.0913,
+          "support": 1669
+        },
+        "danger": {
+          "precision": 0.8263,
+          "recall": 0.4306,
+          "f1": 0.5661,
+          "support": 497
+        }
+      },
+      "danger_recall": 0.4306,
+      "confusion": [
+        [
+          12689,
+          254,
+          30
+        ],
+        [
+          1557,
+          97,
+          15
+        ],
+        [
+          178,
+          105,
+          214
+        ]
+      ]
+    },
+    "cross": {
+      "macro_f1": 0.33798884186148404,
+      "accuracy": 0.6119641430726902,
+      "per_class": {
+        "safe": {
+          "precision": 0.976,
+          "recall": 0.6252,
+          "f1": 0.7621,
+          "support": 52360
+        },
+        "caution": {
+          "precision": 0.1023,
+          "recall": 0.1423,
+          "f1": 0.119,
+          "support": 2165
+        },
+        "danger": {
+          "precision": 0.0725,
+          "recall": 0.7923,
+          "f1": 0.1328,
+          "support": 1810
+        }
+      },
+      "danger_recall": 0.7923,
+      "confusion": [
+        [
+          32733,
+          2563,
+          17064
+        ],
+        [
+          568,
+          308,
+          1289
+        ],
+        [
+          237,
+          139,
+          1434
+        ]
+      ]
+    },
+    "raw_bytes": 24000,
+    "wire_bytes": 32000,
+    "duration_s": 95.23057007789612
+  },
+  {
+    "round": 4,
+    "danger_threshold": {
+      "caution": 0.86,
+      "danger": 0.99
+    },
+    "val": {
+      "macro_f1": 0.5084930125690735,
+      "accuracy": 0.8651826408613514,
+      "per_class": {
+        "safe": {
+          "precision": 0.875,
+          "recall": 0.9908,
+          "f1": 0.9293,
+          "support": 12973
+        },
+        "caution": {
+          "precision": 0.1809,
+          "recall": 0.0216,
+          "f1": 0.0385,
+          "support": 1669
+        },
+        "danger": {
+          "precision": 0.8353,
+          "recall": 0.4185,
+          "f1": 0.5576,
+          "support": 497
+        }
+      },
+      "danger_recall": 0.4185,
+      "confusion": [
+        [
+          12854,
+          94,
+          25
+        ],
+        [
+          1617,
+          36,
+          16
+        ],
+        [
+          220,
+          69,
+          208
+        ]
+      ]
+    },
+    "cross": {
+      "macro_f1": 0.34806329506254086,
+      "accuracy": 0.6742167391497293,
+      "per_class": {
+        "safe": {
+          "precision": 0.9692,
+          "recall": 0.6953,
+          "f1": 0.8097,
+          "support": 52360
+        },
+        "caution": {
+          "precision": 0.0997,
+          "recall": 0.0744,
+          "f1": 0.0852,
+          "support": 2165
+        },
+        "danger": {
+          "precision": 0.0825,
+          "recall": 0.7823,
+          "f1": 0.1493,
+          "support": 1810
+        }
+      },
+      "danger_recall": 0.7823,
+      "confusion": [
+        [
+          36405,
+          1338,
+          14617
+        ],
+        [
+          880,
+          161,
+          1124
+        ],
+        [
+          278,
+          116,
+          1416
+        ]
+      ]
+    },
+    "raw_bytes": 24000,
+    "wire_bytes": 32000,
+    "duration_s": 98.32966780662537
+  },
+  {
+    "round": 5,
+    "danger_threshold": {
+      "caution": 0.89,
+      "danger": 0.99
+    },
+    "val": {
+      "macro_f1": 0.5003075651832262,
+      "accuracy": 0.8635973313957329,
+      "per_class": {
+        "safe": {
+          "precision": 0.8738,
+          "recall": 0.9902,
+          "f1": 0.9284,
+          "support": 12973
+        },
+        "caution": {
+          "precision": 0.1636,
+          "recall": 0.021,
+          "f1": 0.0372,
+          "support": 1669
+        },
+        "danger": {
+          "precision": 0.8616,
+          "recall": 0.3883,
+          "f1": 0.5354,
+          "support": 497
+        }
+      },
+      "danger_recall": 0.3883,
+      "confusion": [
+        [
+          12846,
+          111,
+          16
+        ],
+        [
+          1619,
+          35,
+          15
+        ],
+        [
+          236,
+          68,
+          193
+        ]
+      ]
+    },
+    "cross": {
+      "macro_f1": 0.35300644571361267,
+      "accuracy": 0.7015532084849561,
+      "per_class": {
+        "safe": {
+          "precision": 0.9675,
+          "recall": 0.7261,
+          "f1": 0.8296,
+          "support": 52360
+        },
+        "caution": {
+          "precision": 0.1008,
+          "recall": 0.0568,
+          "f1": 0.0727,
+          "support": 2165
+        },
+        "danger": {
+          "precision": 0.0874,
+          "recall": 0.7635,
+          "f1": 0.1568,
+          "support": 1810
+        }
+      },
+      "danger_recall": 0.7635,
+      "confusion": [
+        [
+          38017,
+          995,
+          13348
+        ],
+        [
+          951,
+          123,
+          1091
+        ],
+        [
+          326,
+          102,
+          1382
+        ]
+      ]
+    },
+    "raw_bytes": 24000,
+    "wire_bytes": 32000,
+    "duration_s": 95.21497178077698
+  }
+]

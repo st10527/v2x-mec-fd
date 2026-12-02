@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 路口 C（proxy_signal）的車種與車流（2026-11-28 場域轉移實驗，由 gen_rou.py 450 產生）
+
+     駕駛參數：刻意「完全沿用路口 A 的 vType」（mixA：carA／truckA 的 accel、decel、sigma、tau、minGap、speedFactor，
+     小客車 90%、大車 10%），讓 C 與 A 的差別主要來自路口本身（1 車道、40 km/h、週期 90 秒、中等流量）。
+     每入口 450 輛/小時 = 直行 315 + 左轉 68 + 右轉 67；單車道、左轉車與對向直行為許可式（綠燈小寫 g）交叉。 -->
+<routes>
+    <vTypeDistribution id="mixA">
+        <vType id="carA"   vClass="passenger" probability="0.9"
+               accel="2.6" decel="4.5" sigma="0.7" tau="0.6" minGap="1.5"
+               speedFactor="normc(1.15,0.10,0.80,1.50)"/>
+        <vType id="truckA" vClass="truck"     probability="0.1"
+               accel="1.3" decel="4.0" sigma="0.6" tau="0.8" minGap="2.0"
+               speedFactor="normc(1.05,0.10,0.80,1.30)"/>
+    </vTypeDistribution>
+
+    <!-- 從北方進來（往南開） -->
+    <flow id="N_straight" type="mixA" from="N2C" to="C2S" begin="0" end="3700" vehsPerHour="315" departLane="best" departSpeed="max"/>
+    <flow id="N_left" type="mixA" from="N2C" to="C2E" begin="0" end="3700" vehsPerHour="68" departLane="best" departSpeed="max"/>
+    <flow id="N_right" type="mixA" from="N2C" to="C2W" begin="0" end="3700" vehsPerHour="67" departLane="best" departSpeed="max"/>
+    <!-- 從南方進來（往北開） -->
+    <flow id="S_straight" type="mixA" from="S2C" to="C2N" begin="0" end="3700" vehsPerHour="315" departLane="best" departSpeed="max"/>
+    <flow id="S_left" type="mixA" from="S2C" to="C2W" begin="0" end="3700" vehsPerHour="68" departLane="best" departSpeed="max"/>
+    <flow id="S_right" type="mixA" from="S2C" to="C2E" begin="0" end="3700" vehsPerHour="67" departLane="best" departSpeed="max"/>
+    <!-- 從東方進來（往西開） -->
+    <flow id="E_straight" type="mixA" from="E2C" to="C2W" begin="0" end="3700" vehsPerHour="315" departLane="best" departSpeed="max"/>
+    <flow id="E_left" type="mixA" from="E2C" to="C2S" begin="0" end="3700" vehsPerHour="68" departLane="best" departSpeed="max"/>
+    <flow id="E_right" type="mixA" from="E2C" to="C2N" begin="0" end="3700" vehsPerHour="67" departLane="best" departSpeed="max"/>
+    <!-- 從西方進來（往東開） -->
+    <flow id="W_straight" type="mixA" from="W2C" to="C2E" begin="0" end="3700" vehsPerHour="315" departLane="best" departSpeed="max"/>
+    <flow id="W_left" type="mixA" from="W2C" to="C2N" begin="0" end="3700" vehsPerHour="68" departLane="best" departSpeed="max"/>
+    <flow id="W_right" type="mixA" from="W2C" to="C2S" begin="0" end="3700" vehsPerHour="67" departLane="best" departSpeed="max"/>
+</routes>

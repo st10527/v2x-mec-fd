@@ -1,0 +1,24 @@
+{
+  "events": 336,
+  "model_warned_at_3s_cap": 1,
+  "both_warned": 259,
+  "lead_time_mean_s": 2.01,
+  "lead_time_median_s": 2.2,
+  "model_earlier_pct": 95.4,
+  "rule_missed_model_caught": 1,
+  "model_missed_rule_caught": 12,
+  "both_missed": 64,
+  "model_warn_steps": 9161,
+  "model_warn_precision_pct": 97.6,
+  "node": "a",
+  "weights": "current.pt",
+  "danger_threshold": {
+    "caution": 0.99,
+    "danger": 0.99
+  },
+  "test_window_s": [
+    3114.4,
+    3600.0
+  ],
+  "duration_s": 117.5
+}
